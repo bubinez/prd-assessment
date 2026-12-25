@@ -20,4 +20,4 @@ codex plugin marketplace add bubinez/prd-assessment
 
 Для реализации по готовому PRD вызовите навык `feature` или `/workflow-feature` и укажите путь к PRD. Навык использует существующий Change Plan и каталог фичи.
 
-Для анализа ошибки вызовите `analyze-error` или `/analyze-error`. Навык следует проектному процессу `.agents/workflows/error.md` и не переходит к исправлению без явного разрешения.
+Для анализа ошибки вызовите `analyze-error` или `/analyze-error`. Общий workflow находится вместе с навыком в `plugins/prd-assessment/skills/analyze-error/`; навык сначала диагностирует и запрашивает разрешение перед исправлением.
