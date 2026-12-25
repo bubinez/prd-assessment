@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prd-assessment",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "PRD assessment and feature implementation workflows."
 }

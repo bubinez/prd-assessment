@@ -33,14 +33,16 @@ Permission to prepare or commit a local change does not authorize applying it to
 1. Trace the failure through the relevant code, configuration, inputs, and calls until the cause is supported by evidence.
 2. Separate observed facts from assumptions. Check alternative explanations instead of anchoring on the user’s suggested cause.
 3. When a function or endpoint fails for particular inputs, inspect other relevant call sites and compare their inputs and behavior.
-4. Read project instructions that are present and applicable. Follow the repository’s documented conventions for code, tests, and documentation when they exist. Do not require specific instruction filenames or directories.
+4. Read project instructions that are present and applicable. Follow the repository’s documented conventions for code, tests, and documentation when they exist. Do not require specific instruction filenames, directories, or skill names.
 5. Use project documentation when it helps establish the project’s own contract. For external libraries and services, consult authoritative documentation when their behavior or version-specific contract affects the diagnosis. State what contract you are checking.
 
 Do not assume a particular framework, version, documentation directory, test runner, deployment model, or project architecture. Discover these from the repository and supplied evidence.
 
+When the project uses Docker, preserve its Docker, local, and production boundaries. Do not mix host and container commands or assume their services and data are interchangeable.
+
 ## Discuss a fix
 
-After confirming the cause, and only when the chosen mode permits, propose a small number of concrete fixes. Explain the evidence and tradeoffs for each option. Prefer the option that addresses the cause and fits the project’s existing design.
+After confirming the cause, and only when the chosen mode permits, propose a small number of concrete fixes. Explain the evidence and tradeoffs for each option. Evaluate each option against the project’s architecture and prefer the one that addresses the cause through existing patterns and integration points. Avoid unnecessary layers and workarounds.
 
 Before suggesting new helpers or integration points, search for existing equivalents. Identify relevant risks and the project’s applicable verification steps. Wait for the user’s choice or explicit permission before changing code.
 
