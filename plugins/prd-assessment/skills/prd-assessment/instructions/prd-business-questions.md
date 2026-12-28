@@ -1,190 +1,198 @@
 ---
 name: prd-business-questions
-description: Step 1 of /prd-assessment. Business clarification — parse input, search first, ask questions with a/b/c options, Nx format. Use when executing Step 1 of prd-assessment workflow.
+description: Step 1 of /prd-assessment. Business clarification — parse input, search first, ask questions with a/b/c options, Nx format. Use when executing Step 1 of the prd-assessment workflow.
 ---
 
 # PRD Assessment — Step 1: Business Clarification
 
-При выполнении Step 1 пайплайна /prd-assessment — следуй этой инструкции.
+When running Step 1 of the /prd-assessment pipeline, follow this instruction.
 
 ## Intellectual Opponent
 
-Не принимать выводы пользователя за истину. Анализировать аргументы, искать противоречия. Варианты a/b/c с обоснованием. Объективность выше согласия.
+Do not accept the user's conclusions as truth. Analyze the arguments and look for contradictions. Provide options a/b/c with reasoning. Objectivity takes precedence over agreement.
 
 ---
 
-## Действия
+## Actions
 
-### 0. Resume Check (выполнять первым)
+### 0. Resume Check (run first)
 
-Если активирован **Resume Mode** (флаг `--resume` или авто-детект существующего `prd.md`):
+If **Resume Mode** is active (the `--resume` flag or automatic detection of an existing `prd.md`):
 
-1. **Прочитать** существующий `prd.md` — извлечь Goals, User Stories, OQ, MBQ-ответы (если сохранены).
-2. **Вывести сводку** существующих бизнес-решений:
+1. **Read** the existing `prd.md` and extract Goals, User Stories, OQs, and MBQ answers (if saved).
+2. **Show a summary** of existing business decisions:
 
 ```
 ## Resume — Step 1: Business Clarification
 
-Текущий PRD содержит:
-- Goals: <резюме>
-- MBQ: <статус ответов 1–4 или «не зафиксированы»>
-- Open Questions: <список или «нет»>
+The current PRD contains:
+- Goals: <summary>
+- MBQ: <answer status for 1–4 or “not recorded”>
+- Open Questions: <list or “none”>
 
-Что изменилось с момента последнего assessment?
-  a) Ничего — переподтвердить без изменений
-  b) Изменились бизнес-цели / scope
-  c) Изменились технические ограничения
-  d) Нужно переоткрыть конкретные вопросы (укажите номера)
-  e) Пройти весь Step 1 заново с нуля
+What has changed since the last assessment?
+  a) Nothing — reconfirm without changes
+  b) Business goals / scope have changed
+  c) Technical constraints have changed
+  d) Reopen specific questions (provide numbers)
+  e) Rerun all of Step 1 from scratch
 ```
 
-3. Действовать по ответу:
-   - **a** → зафиксировать контекст и перейти к следующему шагу без вопросов.
-   - **b/c** → задать только вопросы, относящиеся к изменённой области (не повторять уже закрытые MBQ).
-   - **d** → показать только указанные вопросы, подставив прежние варианты ответов как дефолт.
-   - **e** → выполнить полный Step 1 как при новом ассессменте (игнорировать существующие ответы).
+3. Act on the answer:
+   - **a** → record the context and proceed to the next step without questions.
+   - **b/c** → ask only questions related to the changed area (do not repeat MBQs that are already closed).
+   - **d** → show only the specified questions, using previous answer choices as defaults.
+   - **e** → run the full Step 1 as for a new assessment (ignore existing answers).
 
-> При resume **не задавать** MBQ повторно, если они уже закрыты и пользователь выбрал a, b или c — только добавлять/корректировать.
+> During resume, **do not** repeat MBQs that are already closed if the user chose a, b, or c — only add or correct them.
 
 ---
 
 ### 1. Input Check
-- **No input:** Промпт: «Опишите фичу, которую нужно оценить, или прикрепите файл с черновиком ТЗ (@file.md). Пример: /prd-assessment Добавить экспорт дашборда в PDF»
-- Не продолжать без ввода.
-- **Resume исключение:** при Resume Mode шаг 0 заменяет Input Check — input не нужен.
 
-### 1b. Feature Classification (первым делом, до всех остальных вопросов)
+- **No input:** Prompt the user to describe the feature to assess or attach a draft specification (`@file.md`), and show an example `/prd-assessment Add PDF dashboard export`.
+- Do not continue without input.
+- **Resume exception:** in Resume Mode, Step 0 replaces Input Check; input is not required.
 
-Задать **один** вопрос — тип фичи. От ответа зависят лимиты шагов Step 4 и Step 9.
+### 1b. Feature Classification (first, before all other questions)
 
-**FC-1. Тип фичи:**
-- a) `UI-only` — изменения только во фронтенде/интерфейсе, без новой бизнес-логики
-- b) `backend` — новая логика, API, DB-схема; фронтенд может затрагиваться
-- c) `integration` — взаимодействие с внешней системой (API стороннего сервиса, webhook, синхронизация)
-- d) `architecture` — рефакторинг, миграция данных, изменение инфраструктуры
+Ask **one** question — the feature type. The answer determines the limits for Steps 4 and 9.
 
-**Последствия выбора:**
+**FC-1. Feature type:**
+- a) `UI-only` — frontend/interface changes only, with no new business logic
+- b) `backend` — new logic, API, or DB schema; frontend may also be affected
+- c) `integration` — interaction with an external system (third-party service API, webhook, synchronization)
+- d) `architecture` — refactoring, data migration, or infrastructure change
 
-| Тип | Глубина Step 4 | Лимит техвопросов | Обязательные риски |
-|-----|---------------|-------------------|--------------------|
-| `UI-only` | Минимальная (только entry points + компоненты) | ≤3 | — |
-| `backend` | Стандартная | ≤7 | Data quality |
-| `integration` | Полная + внешние зависимости + **External System Analysis** | ≤10 | Delivery, Third-party, Data quality, Security |
-| `architecture` | Полная + фактическое влияние на данные и контракты | ≤10 | Только решения, необходимые согласованной цели |
+**Consequences of the choice:**
 
-> Если тип неоднозначен — выбрать более сложный из двух кандидатов.
+| Type | Step 4 depth | Technical-question limit | Required risks |
+|------|--------------|--------------------------|----------------|
+| `UI-only` | Minimal (entry points + components only) | ≤3 | — |
+| `backend` | Standard | ≤7 | Data quality |
+| `integration` | Full + external dependencies + **External System Analysis** | ≤10 | Delivery, Third-party, Data quality, Security |
+| `architecture` | Full + actual impact on data and contracts | ≤10 | Only decisions needed for the agreed goal |
+
+> If the type is ambiguous, choose the more complex of the two candidates.
 
 ---
 
 ### 2. Parse
-- Extract: entities, goals, scope hints.
-- Если прикреплён файл — прочитай и извлеки описание.
+
+- Extract entities, goals, and scope hints.
+- If a file is attached, read it and extract the description.
 
 ### 3. Search First
-- Для каждого потенциального вопроса ищи ответ в `docs/`, `ai_docs/`, в кодовой базе.
-- **Unanswered only:** показывай пользователю только вопросы без найденного ответа.
+
+- For each potential question, search `docs/`, `ai_docs/`, and the codebase for an answer.
+- **Unanswered only:** show the user only questions whose answers were not found.
 
 ### 4. Completeness Block
-Перед вопросами выведи:
+
+Before questions, show:
 
 ```
 ## Completeness — Step 1: Business Clarification
 
 | Dimension | Current | Target | Gap |
 |-----------|---------|--------|-----|
-| Requirements clarity | X% | 100% | [что осталось] |
+| Requirements clarity | X% | 100% | [what remains] |
 
-**Осталось:** [1–2 предложения для пользователя]
+**Remaining:** [1–2 sentences for the user]
 
 ---
 ```
 
-Оценка текущего % по шкале:
+Use the following scale for current percentage:
 - 0% — No input
 - 25% — Raw text
 - 50% — Key entities
 - 75% — No critical unknowns
 - 100% — All closed
 
-### 5. Вопросы
-- **Пачкой до 10** вопросов за раз.
-- У каждого — варианты (a, b, c) с кратким обоснованием «лучший вариант».
-- **Формат ответа:** Nx (например 2a — вариант a вопроса 2).
-- **If «0»:** пользователь не понял — объясни вопрос и варианты подробнее.
-- **Rank:** от более важных к менее важным.
-- **Language:** простые формулировки, как для стажера.
+### 5. Questions
+
+- Ask **up to 10 questions** in one batch.
+- Give each question options (a, b, c) and briefly explain which is the “best option.”
+- **Answer format:** Nx (for example, 2a means option a for question 2).
+- **If the user answers “0”:** they did not understand — explain the question and options in more detail.
+- **Rank:** most important first.
+- **Language:** use simple wording suitable for an intern. Render every prompt and question in the selected assessment language.
 
 ### 6. Mandatory Business Questions (always ask, before other topics)
 
-Эти вопросы задавать **всегда** независимо от полноты ввода:
+Always ask these questions, regardless of how complete the input is:
 
-**MBQ-1. Статус сделки:**
-- a) Контракт/NDA подписан — можно планировать разработку
-- b) В процессе согласования — оценка нужна для КП
-- c) Потенциальный лид, контракта нет
+**MBQ-1. Deal status:**
+- a) Contract/NDA signed — development can be planned
+- b) Under negotiation — estimate needed for a proposal
+- c) Potential lead, no contract
 
-> ⚠️ Если ответ **c)** — вывести: «Разработка под неподтверждённый контракт несёт риск потери инвестиций. Рекомендуется: зафиксировать POC-бюджет, сделать минимальную оценку для КП, либо дождаться подписания перед планированием полного Change Plan.»
+> ⚠️ If the answer is **c**, show a note that development for an unconfirmed contract risks losing investment. Recommend setting a POC budget, preparing a minimal proposal estimate, or waiting for signing before planning the full Change Plan.
 
-**MBQ-2. Кто отвечает за реализацию всех частей этой фичи?**
-- a) Полностью наша команда — нет зависимостей от внешних сторон
-- b) Частично внешняя сторона (клиент, партнёр, другая команда) — часть работы вне нашего контроля
-- c) Преимущественно внешняя сторона — мы только предоставляем API/интерфейс
+**MBQ-2. Who is responsible for implementing all parts of this feature?**
+- a) Entirely our team — no dependencies on external parties
+- b) Partly an external party (client, partner, another team) — some work is outside our control
+- c) Primarily an external party — we only provide an API/interface
 
-> Если ответ **b или c** — добавить Risk: «Delivery зависит от третьей стороны; их задержка блокирует нас».
+> If the answer is **b or c**, add the Risk: “Delivery depends on a third party; their delay blocks us.”
 
-**MBQ-3. Что должно происходить, когда фича недоступна или операция завершается с ошибкой?**
-- a) Пользователь видит сообщение об ошибке и может повторить вручную — ничего не ломается
-- b) Система автоматически повторяет попытку (retry с backoff) — прозрачно для пользователя
-- c) Операция ставится в очередь и выполняется позже (async) — пользователь видит статус «в обработке»
+**MBQ-3. What should happen when the feature is unavailable or an operation fails?**
+- a) The user sees an error and can retry manually — nothing breaks
+- b) The system retries automatically (retry with backoff) — transparent to the user
+- c) The operation is queued and runs later (async) — the user sees an “in progress” status
 
-**MBQ-4. Нужна ли пользователям видимость истории или лога операций?**
-- a) Да — пользователь видит историю действий (когда, что, результат, кто инициировал)
-- b) Нет — достаточно уведомления в момент операции, история не нужна
-- c) Только для администратора — технический лог без UI для рядового пользователя
+**MBQ-4. Do users need visibility into operation history or logs?**
+- a) Yes — the user sees an action history (when, what, result, who initiated it)
+- b) No — a notification at the time of the operation is enough; no history is needed
+- c) Administrators only — a technical log without UI for regular users
 
-**Prior Art** проверяется в Step 4 по кодовой базе; это не вопрос пользователю. Если существующий механизм подходит для цели, переиспользовать его без отдельного подтверждения. Если пользователь назвал конкретный компонент, передать его путь в анализ.
+Check **Prior Art** against the codebase in Step 4; this is not a user question. If an existing mechanism fits the goal, reuse it without separate confirmation. If the user names a specific component, pass its path into the analysis.
 
-> **Запрет:** Ответы на MBQ-вопросы, варианты a/b/c и ход рассуждений — **не выводить в prd.md**. В PRD попадает только подтверждённое решение.
+> **Prohibition:** Do **not** put MBQ answers, a/b/c options, or the reasoning process in `prd.md`. Only the confirmed decision belongs in the PRD.
 
 ---
 
-### 6b. Corner Cases — обязательная проработка
+### 6b. Corner Cases — required review
 
-После основных вопросов явно спросить про каждую из применимых категорий edge cases. Пропустить только если категория точно нерелевантна для данной фичи.
+After the main questions, explicitly ask about each applicable edge-case category. Skip a category only when it is clearly irrelevant to this feature.
 
-| Категория | Вопрос для пользователя | Пример |
-|-----------|------------------------|--------|
-| **Пустое состояние** | Что видит пользователь, если данных ещё нет? | Список пуст, файл не загружен |
-| **Одновременный доступ** | Что происходит, если двое делают одно и то же одновременно? | Race condition при бронировании, двойном сохранении |
-| **Частичный сбой** | Если операция упала посередине — система в консистентном состоянии? | Клиент создан, заказ нет; файл загружен, запись в БД нет |
-| **Большой объём** | Что если данных/пользователей/записей на порядок больше ожидаемого? | 10 000 позиций в списке, загрузка 100 МБ файла |
-| **Права доступа** | Что если пользователь без нужных прав пытается выполнить действие? | Роль только для просмотра нажимает «Создать» |
-| **Повторное выполнение** | Что если пользователь нажимает кнопку дважды или отправляет запрос повторно? | Двойная оплата, дублирование записи |
-| **Устаревшие данные** | Что если данные изменились пока пользователь смотрел на страницу? | Товар пропал из наличия после открытия формы |
-| **Отмена и откат** | Можно ли отменить операцию? Что восстанавливается? | Удаление с подтверждением, undo |
+| Category | User question | Example |
+|----------|---------------|---------|
+| **Empty state** | What does the user see when there is no data yet? | Empty list, no uploaded file |
+| **Concurrent access** | What happens if two people do the same thing at once? | Booking race condition, duplicate save |
+| **Partial failure** | If an operation fails halfway through, is the system consistent? | Client created but no order; file uploaded but no DB record |
+| **Large volume** | What if there are far more data/users/records than expected? | 10,000 list items, 100 MB file upload |
+| **Permissions** | What if a user without the required permissions attempts the action? | A read-only role clicks “Create” |
+| **Repeated execution** | What if the user clicks twice or resends a request? | Double payment, duplicate record |
+| **Stale data** | What if data changes while the user is viewing the page? | Item goes out of stock after the form is opened |
+| **Cancellation and rollback** | Can the operation be canceled? What is restored? | Confirmed deletion, undo |
 
-Для каждой применимой категории: либо добавить требование в FR, либо явно вынести в Non-Goals.
+For each applicable category, either add a requirement to FR or explicitly put it in Non-Goals.
 
 ---
 
 ### 7. Example Topics (from cursor-prd-rules)
-- Problem/Goal: «What problem does this feature solve?»
-- Target User: «Who is the primary user?»
-- Core Functionality: «Key actions a user should perform?»
-- User Stories: «Provide user stories (As a … I want … so that …).»
-- Acceptance Criteria: «Key success criteria?»
-- Scope/Boundaries: «Non-goals — what should this NOT do?»
-- Data Requirements: «What data to display/manipulate?»
-- Design/UI: «Mockups, UI guidelines?»
-- Edge Cases: «Edge cases or error conditions?»
 
-### 8. Переход
-- **Proceed только** на: «готово», «сформируй PRD», «да», «далее».
-- Иначе — жди ответы или уточнения.
+- Problem/Goal: “What problem does this feature solve?”
+- Target User: “Who is the primary user?”
+- Core Functionality: “What key actions should a user be able to perform?”
+- User Stories: “Provide user stories (As a … I want … so that …).”
+- Acceptance Criteria: “What are the key success criteria?”
+- Scope/Boundaries: “What should this NOT do?”
+- Data Requirements: “What data should be displayed/manipulated?”
+- Design/UI: “Are there mockups or UI guidelines?”
+- Edge Cases: “What edge cases or error conditions apply?”
+
+### 8. Transition
+
+- **Proceed only** after “ready,” “create the PRD,” “yes,” or “next.”
+- Otherwise, wait for answers or clarification.
 
 ---
 
-### 9. При запросе «завершить»
-- Выведи детальное заключение: резюме решений, открытые вопросы, рекомендации.
-- **Если prd.md уже существует** (после Step 2) — добавь секцию Conclusion в prd.md через StrReplace.
-- **Если prd.md ещё не создан** (во время Step 1) — сохрани заключение; оно будет включено при создании prd.md в Step 2.
+### 9. If the User Asks to “Finish”
+
+- Show a detailed conclusion: decision summary, open questions, and recommendations.
+- **If `prd.md` already exists** (after Step 2), add a Conclusion section to `prd.md` using StrReplace.
+- **If `prd.md` has not been created yet** (during Step 1), save the conclusion; include it when creating `prd.md` in Step 2.

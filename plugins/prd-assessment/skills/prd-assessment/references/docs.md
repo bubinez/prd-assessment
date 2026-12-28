@@ -1,40 +1,42 @@
 ---
 name: docs
-description: Генерация документации. Use when creating README, docstrings, API docs, or onboarding materials.
+description: Documentation generation. Use when creating README files, docstrings, API docs, or onboarding materials.
 ---
 
 # Docs
 
-Стандарты и шаблоны для документации.
+Documentation standards and templates.
 
 ## Docstrings / JSDoc
 
 ```
 /**
- * Краткое описание.
- * @param {Type} name - описание
- * @returns {Type} описание
+ * Brief description.
+ * @param {Type} name - description
+ * @returns {Type} description
  * @example
  * fn(arg) // => result
  */
 ```
 
-## README-секции
+## README sections
 
-- **Установка** — как установить и запустить
-- **Использование** — основные сценарии
-- **API** — ссылка на детальную документацию или краткий обзор
+- **Installation** — how to install and run
+- **Usage** — primary scenarios
+- **API** — link to detailed documentation or a brief overview
 
-## Где документировать по workflow
+## Where to document according to the workflow
 
-| Workflow | Scope documenter | Пути |
-|----------|------------------|------|
-| **scaffold, implement** | docstrings, README-секция, API-описание | Локально в коде и проекте. Не создавать `ai_docs/`. |
-| **feature** | План, итоговый отчёт | План → `ai_docs/develop/plans`, отчёт → `ai_docs/develop/reports` (из config.json). |
+| Workflow | Scope documenter | Paths |
+|----------|------------------|-------|
+| **scaffold, implement** | docstrings, README section, API description | Locally in code and project. Do not create `ai_docs/`. |
+| **feature** | Plan, final report | Plan → `ai_docs/develop/plans`, report → `ai_docs/develop/reports` (from config.json). |
 
-## Итоговый отчёт (workflow-feature)
+For artifacts created during PRD assessment, use the language selected for that assessment, including documentation updates and the PRD itself. Preserve code identifiers, API names, and proper names.
 
-- Что реализовано (список компонентов/модулей)
-- Структура (где что лежит)
-- Как использовать (примеры)
-- Что тестировать (ключевые сценарии)
+## Final report (workflow-feature)
+
+- What was implemented (list of components/modules)
+- Structure (where things are)
+- How to use it (examples)
+- What to test (key scenarios)

@@ -1,54 +1,55 @@
 ---
 name: prd-assessment
 description: >
-  Формирует PRD и проводит декомпозицию фичи с уточнением требований,
-  анализом кодовой базы и подготовкой change plan. Use when user asks to
-  create a PRD, decompose a feature, turn a draft feature spec into a PRD,
+  Creates a PRD and decomposes a feature by clarifying requirements,
+  analyzing the codebase, and preparing a change plan. Use when the user asks
+  to create a PRD, decompose a feature, turn a draft feature spec into a PRD,
   break a feature into implementation tasks, invokes /prd-assessment or
-  /create-prd, says "декомпозируй фичу", "сформируй PRD", "создай PRD",
-  "разбей фичу на задачи", or attaches a draft spec for decomposition. Do
-  NOT use for simple
-  brainstorming, isolated code review, one-off implementation questions, or
-  generic architecture advice without a PRD or decomposition request.
+  /create-prd, or attaches a draft spec for decomposition. Do NOT use for
+  simple brainstorming, isolated code review, one-off implementation
+  questions, or generic architecture advice without a PRD or decomposition
+  request.
 ---
 
 # PRD Assessment
 
-Когда пользователь запрашивает **формирование PRD**, **декомпозицию фичи** или **уточнение ТЗ**, запусти пайплайн `/prd-assessment` и веди пользователя по нему последовательно.
+When the user asks to **create a PRD**, **decompose a feature**, or **clarify a feature specification**, run the `/prd-assessment` pipeline and proceed through it in order.
 
-Этот skill — только тонкий маршрутизатор.
-Полное поведение, порядок шагов, resume-логика, checkpoint-ы и результат находятся в [prd-assessment.md](workflows/prd-assessment.md).
-Если между skill и workflow есть расхождение — всегда следуй workflow.
+This skill is a thin router. The complete behavior, step order, resume logic, checkpoints, and result are defined in [prd-assessment.md](workflows/prd-assessment.md). If this skill and the workflow differ, follow the workflow.
 
-## Триггеры
+## Language
 
-- `/prd-assessment [описание]`
-- `/create-prd [описание]` — **тот же пайплайн**, не прямой черновик
-- «Декомпозируй фичу …»
-- «Сформируй PRD для …», «Создай PRD для …»
-- «Разбей фичу на задачи …»
-- Прикреплён файл с черновиком ТЗ и запрос на декомпозицию
+The skill and its supporting instructions are written in English. For each assessment, use the language of the user's latest substantive request for all communication and assessment documents. If the request is too short to identify a language, infer it from the supplied draft. An explicit `--lang` option overrides detection. Ask one brief question only when the language remains ambiguous. Keep the selected language across the PRD, analysis, plans, questions, summaries, and status updates; preserve code identifiers and proper names. If a resumed assessment continues in a different language, update the assessment documents being edited to that language.
 
-## Не использовать
+## Triggers
 
-- Для свободного брейншторминга без запроса на PRD или декомпозицию
-- Для точечного code review
-- Для разового вопроса по реализации или архитектуре без подготовки PRD
-- Для общих продуктовых обсуждений без требования оформить итоговый артефакт
+- `/prd-assessment [description]`
+- `/create-prd [description]` — the same pipeline, not a direct draft
+- “Decompose this feature …”
+- “Create a PRD for …”
+- “Break this feature into tasks …”
+- A draft feature specification is attached with a request to decompose it
 
-## Как работать
+## Do not use
 
-- Следуй [prd-assessment.md](workflows/prd-assessment.md) в каталоге этого скилла.
-- Если пользователь вызывает `/create-prd`, используй тот же пайплайн, что и для `/prd-assessment`.
-- Если пользователь приложил черновик ТЗ, используй его как вход в пайплайн, а не как готовый финальный PRD.
-- **Без fallback-поведения в продуктовых требованиях:** если выбранный основной путь недоступен, ошибочен или не покрывает данные, PRD должен описывать видимую ошибку/partial/unsupported и блокировку зависимой операции с сохранением последнего подтверждённого состояния. Не добавляй автоматическую подмену другим API, источником, connector, фильтром или полным перечитыванием. Альтернативу можно исследовать отдельно, но включать её как автоматический fallback нельзя.
-- Если пользователь **явно** вызвал `/prd-assessment` или `/create-prd`, запускай subagent-backed вариант пайплайна:
-  - `Step 4` через `prd_explorer`
-  - `Step 11` через `prd_self_reviewer`
-  - `Step 12` через `prd_devils_advocate`
-  - `Step 14` через `prd_decomposer`
-- Не считай эти шаги завершёнными без результата соответствующего subagent-а.
+- For open-ended brainstorming without a PRD or decomposition request
+- For a focused code review
+- For a one-off implementation or architecture question without PRD preparation
+- For general product discussions that do not require a final artifact
 
-## Результат
+## How to work
 
-Финальный результат определяется workflow-файлом, а не этим skill.
+- Follow [prd-assessment.md](workflows/prd-assessment.md) in this skill directory.
+- When the user invokes `/create-prd`, use the same pipeline as `/prd-assessment`.
+- Treat an attached draft specification as pipeline input, not as a finished PRD.
+- **No product fallbacks:** if the selected primary path is unavailable, fails, or does not cover the data, the PRD must describe a visible error or partial/unsupported result and block dependent operations while preserving the last confirmed state. Do not add automatic substitution with another API, source, connector, filter, or a full reread. Alternatives may be investigated separately, but must not be included as automatic fallbacks.
+- If the user explicitly invokes `/prd-assessment` or `/create-prd`, run the subagent-backed pipeline:
+  - `Step 4` through `prd_explorer`
+  - `Step 11` through `prd_self_reviewer`
+  - `Step 12` through `prd_devils_advocate`
+  - `Step 14` through `prd_decomposer`
+- Do not treat these steps as complete without a result from the corresponding subagent.
+
+## Result
+
+The workflow file, not this skill, defines the final result.

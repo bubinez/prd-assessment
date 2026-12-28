@@ -5,221 +5,222 @@ description: Step 5 of /prd-assessment. Completeness Check — inventory all int
 
 # PRD Assessment — Step 5: Completeness Check
 
-При выполнении Step 5 пайплайна `/prd-assessment` — следуй этой инструкции.
+When running Step 5 of the /prd-assessment pipeline, follow this instruction.
 
-## Цель
+## Goal
 
-Не допустить ситуацию, когда PRD уже начал "замерзать", а соседние пути, mixed-use задачи, очереди, воркеры, callback-сценарии или фоновые вызовы всплывают по одному слишком поздно.
+Prevent the PRD from starting to “freeze” before neighboring paths, mixed-use tasks, queues, workers, callback scenarios, or background calls emerge one at a time too late.
 
-Step 5 проверяет полноту только для согласованной цели: релевантные shared paths, форматы и возможные регрессии. Найденный соседний сценарий сам по себе не становится новым требованием.
+Step 5 checks completeness only for the agreed goal: relevant shared paths, formats, and possible regressions. A neighboring scenario does not become a new requirement by itself.
 
 ---
 
 ## Input
 
-- Актуальный `prd.md`
-- Актуальный `codebase-analysis.md`
+- Current `prd.md`
+- Current `codebase-analysis.md`
 - Feature Classification
 
 ---
 
-## Обязательные артефакты шага
+## Required Step Artifacts
 
 ### 1. Execution Surface Matrix
 
-Для каждого main path и каждого соседнего user-facing или runtime-significant path собрать таблицу:
+For each main path and every adjacent user-facing or runtime-significant path, assemble a table:
 
-| Trigger | Сценарий | Call site / entry point | Task / wrapper | Queue / topic / route | Worker / process | Urgency | Side-effects | Docs / tests owner |
+| Trigger | Scenario | Call site / entry point | Task / wrapper | Queue / topic / route | Worker / process | Urgency | Side effects | Docs / tests owner |
 |---------|----------|-------------------------|----------------|-----------------------|------------------|---------|--------------|--------------------|
 
-Правила:
-- Покрыть не только "основной happy path", но и adjacent flows, которые используют тот же runtime surface.
-- Если одна и та же задача может вызываться и срочно, и фоново — это должны быть **две отдельные строки**.
-- Если queue/worker/process не подтверждены локально — пометить как gap, а не домысливать.
-- Для `integration` / `architecture` отсутствие этой матрицы = шаг не завершён.
+Rules:
+- Cover not only the “main happy path,” but also adjacent flows that use the same runtime surface.
+- If the same task can be called both urgently and in the background, use **two separate rows**.
+- If a queue/worker/process is not confirmed locally, mark it as a gap instead of guessing.
+- For `integration` / `architecture`, absence of this matrix means the step is incomplete.
 
 ### 2. Analytical Debt Register
 
-Собрать все ещё не закрытые аналитические хвосты в отдельную таблицу:
+Collect every unresolved analytical follow-up in a separate table:
 
-| ID | Хвост / неизвестность | Почему важно | Блокирует шаг? | Должен быть закрыт к шагу | Как закрывается |
-|----|-----------------------|--------------|----------------|---------------------------|-----------------|
+| ID | Follow-up / unknown | Why it matters | Blocks this step? | Must close by step | How it will be resolved |
+|----|---------------------|----------------|-------------------|--------------------|-------------------------|
 
-Правила:
-- Запрещены неформальные хвосты в стиле "если хотите, потом посмотрю".
-- Каждый найденный хвост должен стать либо:
-  - блокером текущего шага,
-  - явным входом в следующий шаг,
-  - либо осознанным `OQ` / `Risk`.
+Rules:
+- Informal follow-ups such as “I can look at it later if you want” are prohibited.
+- Every found follow-up must become one of:
+  - a blocker for the current step;
+  - an explicit input to the next step;
+  - or a deliberate `OQ` / `Risk`.
 
 ### 3. Integration Points — Completeness
 
-Для каждого внешнего интерфейса / очереди / API / callback surface:
-- найти всех producer-ов;
-- найти всех consumer-ов;
-- найти все трансформации данных на пути;
-- найти все adjacent flows, использующие тот же task / queue / helper / wrapper.
+For every external interface / queue / API / callback surface:
+- find all producers;
+- find all consumers;
+- find every data transformation along the path;
+- find all adjacent flows that use the same task / queue / helper / wrapper.
 
-Результат — секция `## Integration Points — Completeness` в `codebase-analysis.md`.
+Record the result in the `## Integration Points — Completeness` section of `codebase-analysis.md`.
 
 ### 4. Adjacent Flow Audit
 
-Обязательный для `backend`, `integration`, `architecture`, если feature трогает:
-- очереди,
-- Celery / background jobs,
-- callbacks / bot flows,
-- mixed-use helpers,
-- shared tasks / wrappers,
-- source-of-truth state в нескольких местах.
+Required for `backend`, `integration`, and `architecture` when the feature touches:
+- queues;
+- Celery / background jobs;
+- callbacks / bot flows;
+- mixed-use helpers;
+- shared tasks / wrappers;
+- source-of-truth state in multiple places.
 
-Нужно ответить:
-- Какие соседние сценарии используют тот же runtime surface?
-- Какие из них пользователь воспринимает как UX-critical?
-- Какие из них идут по "тому же механизму, но другой срочности"?
-- Что именно сейчас **ошибочно выглядит вне scope**, хотя фактически зависит от тех же задач / очередей / воркеров?
+Answer:
+- Which adjacent scenarios use the same runtime surface?
+- Which of them do users perceive as UX-critical?
+- Which use “the same mechanism, but with different urgency”?
+- What currently **looks incorrectly out of scope** even though it depends on the same tasks / queues / workers?
 
 ### 5. Negative Search Ledger
 
-Шаг не считается завершённым, пока агент не покажет не только то, что найдено, но и что **специально искалось и не нашлось**.
+The step is not complete until the agent shows not only what was found but also what was **specifically searched for and not found**.
 
-Минимальный формат:
+Minimum format:
 
-| Что проверяли | Как проверяли | Что ожидали найти | Результат |
-|---------------|---------------|-------------------|-----------|
+| What was checked | How it was checked | What was expected | Result |
+|------------------|-------------------|-------------------|--------|
 
-Примеры:
-- mirror-flow для того же task;
+Examples:
+- mirror flow for the same task;
 - sibling callback/update path;
 - agent/onboarding/preview call site;
-- отдельный first hop перед dedicated worker;
-- альтернативный writer/consumer того же state.
+- a separate first hop before a dedicated worker;
+- an alternative writer/consumer of the same state.
 
 ---
 
-## Процесс
+## Process
 
-### 1. Inventory-first
+### 1. Inventory First
 
-Для каждого интерфейса / queue / callback / endpoint:
-- grep по writer-ам;
-- grep по reader-ам;
-- grep по wrapper/task names;
-- grep по queue / route / topic / endpoint strings;
-- зафиксировать все найденные call sites.
+For every interface / queue / callback / endpoint:
+- grep writers;
+- grep readers;
+- grep wrapper/task names;
+- grep queue / route / topic / endpoint strings;
+- record all call sites found.
 
 ### 1a. First-Hop Rule
 
-Если user-facing или UX-critical цепочка имеет несколько hop-ов:
-- агент обязан явно отделить **first hop** от downstream hop-ов;
-- наличие dedicated queue/worker только на downstream hop **не считается достаточной изоляцией**;
-- шаг нельзя закрыть, пока не подтверждено, где именно может происходить starvation до входа в dedicated contour.
+If a user-facing or UX-critical chain has multiple hops:
+- explicitly separate the **first hop** from downstream hops;
+- a dedicated queue/worker only on a downstream hop does **not** count as sufficient isolation;
+- do not close the step until it is confirmed where starvation could happen before entering the dedicated contour.
 
 ### 1b. Mixed-Use Search
 
-Для каждого найденного task / helper / wrapper / endpoint, который участвует в согласованной цели или использует те же данные/state, проверить, не используется ли он в разных product intents:
+For every found task / helper / wrapper / endpoint that participates in the agreed goal or uses the same data/state, check whether it is used for different product intents:
 - `interactive`
 - `background`
 - `periodic`
 - `agent`
 - `preview`
-- `healing / sync` (только если прямо входит в цель или затрагивает те же данные)
+- `healing / sync` (only when directly in the goal or affecting the same data)
 
-Если да — это должны быть отдельные строки в `Execution Surface Matrix`, а не одна общая формулировка.
+If so, use separate rows in the `Execution Surface Matrix` instead of one general description.
 
 ### 1c. Mirror / Sibling Audit
 
-Если найден конкретный path, агент обязан проверить:
+If a specific path is found, the agent must check:
 - mirror action (`prepare/send`, `like/dislike`, `create/delete`, `preview/auto`);
-- sibling path, использующий тот же queue / worker / helper;
-- polling / callback / status-update path вокруг того же сценария.
+- sibling path using the same queue / worker / helper;
+- polling / callback / status-update path around the same scenario.
 
-Отсутствие находок допустимо, но должно быть записано в `Negative Search Ledger`.
+No findings are acceptable, but record that result in the `Negative Search Ledger`.
 
-### 2. Surface grouping
+### 2. Surface Grouping
 
-Сгруппировать строки не только по "типу задачи", а по общей runtime-поверхности:
-- shared queue
-- shared worker
-- shared helper
-- shared callback/update path
-- shared config source of truth
+Group rows by shared runtime surface, not only by “task type”:
+- shared queue;
+- shared worker;
+- shared helper;
+- shared callback/update path;
+- shared configuration source of truth.
 
-### 3. Urgency split
+### 3. Urgency Split
 
-Если один и тот же механизм обслуживает разные product intents в scope фичи:
-- interactive / UX-critical
-- background / periodic
-- migration / healing (только если миграция или repair прямо входят в scope)
+If one mechanism serves different product intents within the feature scope:
+- interactive / UX-critical;
+- background / periodic;
+- migration / healing (only if migration or repair is directly in scope);
 
-то это должно быть зафиксировано явно.
+record the distinction explicitly.
 
-### 4. Completeness gate
+### 4. Completeness Gate
 
-Перед завершением шага агент обязан явно ответить:
-- все ли main paths перечислены?
-- все ли adjacent paths перечислены?
-- есть ли mixed-use task / helper / queue?
-- есть ли ещё не закрытые аналитические хвосты?
-- перечислены ли first hop и downstream hop для каждой multi-hop цепочки?
-- предъявлен ли `Negative Search Ledger` по соседним и mirror-путям?
+Before completing the step, the agent must explicitly answer:
+- are all main paths listed?
+- are all adjacent paths listed?
+- is there a mixed-use task / helper / queue?
+- are there unresolved analytical follow-ups?
+- are first hop and downstream hops listed for each multi-hop chain?
+- is the `Negative Search Ledger` provided for adjacent and mirror paths?
 
-Если хотя бы на один вопрос ответ "не уверен" — шаг нельзя считать завершённым без записи в `Analytical Debt Register`.
+If any answer is “not sure,” do not consider the step complete without recording the issue in the `Analytical Debt Register`.
 
 ---
 
 ## Output
 
-Сохранить в `codebase-analysis.md`:
+Save in `codebase-analysis.md`:
 
 ```markdown
 ## Execution Surface Matrix
-[таблица]
+[table]
 
 ## Integration Points — Completeness
 [producer/consumer graph, adjacent flows, mixed-use surfaces]
 
 ## Negative Search Ledger
-[что проверили и исключили]
+[what was checked and excluded]
 
 ## Analytical Debt Register
-[таблица]
+[table]
 ```
 
 ---
 
 ## Scope / Rewind Checkpoint
 
-После выполнения шага вывести checkpoint **только если** действительно требуется решение о расширении scope. Если картина полна и новых scope-level решений нет — автоматически переходить в Step 6.
+After the step, show a checkpoint **only if** a decision about expanding scope is genuinely needed. If the picture is complete and there are no new scope-level decisions, proceed automatically to Step 6.
 
 ```markdown
 ## Completeness Checkpoint (Step 5)
 
-Проверка полноты выявила:
-- [новые adjacent flows / mixed-use surfaces / analytical debts]
+The completeness check found:
+- [new adjacent flows / mixed-use surfaces / analytical debts]
 
-Это требует:
-- a) Вернуться в Step 2 и расширить / переписать Goals / FR
-- b) Продолжить в Step 6, потому что картина уже достаточно полна
+This requires:
+- a) Return to Step 2 and expand / rewrite Goals / FR
+- b) Continue to Step 6 because the picture is sufficiently complete
 ```
 
-Правило:
-- новый `main scenario`;
-- новый `adjacent path`;
-- новый `mixed-use task`;
-- новый runtime source-of-truth conflict
+Rule:
+- new `main scenario`;
+- new `adjacent path`;
+- new `mixed-use task`;
+- new runtime source-of-truth conflict
 
-= автоматический кандидат на возврат в Step 2.
+= automatic candidate for returning to Step 2.
 
 ---
 
 ## Guard Rails
 
-- Не считать шаг завершённым только потому, что "основной сценарий уже понятен".
-- Не прятать соседние сценарии как "вне scope", если они идут через тот же runtime surface.
-- Не задавать пользователю вопросы о том, что можно проверить grep/read локально.
-- Если feature затрагивает shared async surface, но `Execution Surface Matrix` не заполнена — переход к Step 6 запрещён.
-- Если найден dedicated worker только на downstream hop, а first hop не проверен отдельно — шаг не завершён.
-- Если отсутствует `Negative Search Ledger`, шаг не завершён.
+- Do not consider the step complete only because “the main scenario is understood.”
+- Do not hide adjacent scenarios as “out of scope” if they use the same runtime surface.
+- Do not ask the user questions that can be checked locally with grep/read.
+- If the feature touches a shared async surface but `Execution Surface Matrix` is not filled in, proceeding to Step 6 is prohibited.
+- If a dedicated worker is found only at a downstream hop and the first hop was not checked separately, the step is incomplete.
+- If `Negative Search Ledger` is absent, the step is incomplete.
 
-## Полнота без расширения scope
-Инвентаризация смежных путей нужна для выявления влияния и регрессий, а не для автоматического добавления новых функций. Каждую предложенную обработку оцени по конкретной вероятности и последствию; при отсутствии существенного влияния зафиксируй неприменимость или ограничение, а не создавай новый FR, блокер или подсистему. Следуй явному пользовательскому scope и проектным правилам.
+## Completeness Without Scope Expansion
+
+Inventory neighboring paths to find impact and regressions, not to automatically add features. Evaluate every proposed handling based on its concrete likelihood and consequence; if there is no material impact, record it as inapplicable or as a limitation instead of creating a new FR, blocker, or subsystem. Follow the user's explicit scope and project rules.

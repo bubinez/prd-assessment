@@ -1,18 +1,18 @@
 ---
-description: Требования к тестам и покрытию
+description: Requirements for tests and coverage
 alwaysApply: true
 ---
 
 # Testing
 
-**При добавлении кода:**
-- Публичные функции/методы — unit-тесты
-- API endpoints — интеграционные тесты
-- Критичные сценарии — e2e при наличии инфраструктуры
+**When adding code:**
+- Public functions/methods — unit tests
+- API endpoints — integration tests
+- Critical scenarios — e2e when infrastructure is available
 
-**Стиль:**
+**Style:**
 - Arrange — Act — Assert
-- Один тест — один сценарий
-- Осмысленные имена: `should_return_401_when_token_expired`
+- One test — one scenario
+- Meaningful names: `should_return_401_when_token_expired`
 
-**Покрытие:** стремиться к покрытию новых путей. Не гнаться за 100% ради метрики.
+**Coverage:** aim to cover new paths. Do not chase 100% just to meet a metric.

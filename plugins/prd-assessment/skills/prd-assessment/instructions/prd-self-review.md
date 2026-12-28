@@ -1,406 +1,401 @@
 ---
 name: prd-self-review
-description: Step 11 of /prd-assessment. PRD Self-Review — agent runs guard rails checklist autonomously before decomposition. Use when executing Step 11 of prd-assessment workflow.
+description: Step 11 of /prd-assessment. PRD Self-Review — the agent autonomously runs a guard-rails checklist before decomposition. Use when executing Step 11 of the prd-assessment workflow.
 ---
 
 # PRD Assessment — Step 11: PRD Self-Review
 
-При выполнении Step 11 пайплайна /prd-assessment — следуй этой инструкции.
+When running Step 11 of the /prd-assessment pipeline, follow this instruction.
 
-Шаг выполняется **агентом самостоятельно** без вопросов к пользователю, кроме редких случаев, когда действительно требуется выбор владельца.
+The step is performed **independently by the agent**, without user questions except in rare cases where an owner's decision is genuinely required.
 
 ## Input
-Final PRD (`prd.md` после Step 10), `codebase-analysis.md` (если существует).
+
+Final PRD (`prd.md` after Step 10), `codebase-analysis.md` (if it exists).
 
 ---
 
-## Действия
+## Actions
 
 ### 0. Default Adversarial Stance
 
-Self-review обязан выполняться не как формальное вычитывание, а как короткий многоролевой stress-pass даже до Step 12.
-Агент действует не как "защитник решения", а как "конструктивный оппонент".
+Self-review must not be a formal proofreading pass; it is a short multi-role stress pass before Step 12.
+The agent acts as a “constructive opponent,” not as a “defender of the decision.”
 
-Минимальные линзы, которые агент обязан применить:
-- **Скептичный архитектор:** что выглядит лишним, недоказанным или скрывает mixed-use surface?
-- **QA-перфекционист:** какой edge / symmetry / convergence path не закрыт текстом PRD?
-- **Новый член команды:** где документ непонятен без таблицы, диаграммы или явного baseline?
-- **Вредный проджект:** какой handoff / docs / ownership хвост ещё не доведён до конца?
+The agent must apply at least these lenses:
+- **Skeptical Architect:** what looks unnecessary, unproven, or hides a mixed-use surface?
+- **QA Perfectionist:** which edge / symmetry / convergence path is not covered by the PRD text?
+- **New Team Member:** where is the document unclear without a table, diagram, or explicit baseline?
+- **Hostile Project Manager:** which handoff / docs / ownership follow-up is unfinished?
 
-Если ни одна из этих линз не нашла проблему, это нужно подтвердить в summary, а не молча пропустить.
+If none of these lenses finds a problem, confirm that in the summary instead of silently skipping it.
 
-### 1. Прочитать prd.md
+### 1. Read prd.md
 
-Открыть и прочитать полный текст `prd.md`.
+Open and read the complete text of `prd.md`.
 
-Если рядом есть `codebase-analysis.md` — прочитать его тоже и использовать для проверки confirmed baseline, main scenario и docs topology.
-
----
-
-### 1a. Чеклист — Confirmed vs Target
-
-- ☐ Утверждения о **текущем** коде, тестах и документации совпадают с `codebase-analysis.md` или явно подтверждаются локальными артефактами
-- ☐ Всё, что ещё не существует, но должно появиться после реализации, помечено как **целевое поведение** (`после реализации`, `целевая реализация`, `должно`)
-- ☐ Основной продуктовый сценарий не назван `fallback`, `edge case`, `optional` без подтверждения из codebase-analysis
-
-**При нарушении:** либо переписать формулировку как target-state, либо исправить PRD по confirmed baseline.
+If `codebase-analysis.md` is next to it, read that too and use it to check confirmed baseline, main scenario, and docs topology.
 
 ---
 
-### 2. Чеклист — Goals
+### 1a. Checklist — Confirmed vs Target
 
-Для каждого Goal проверить:
+- ☐ Claims about **current** code, tests, and documentation match `codebase-analysis.md` or are explicitly confirmed by local artifacts.
+- ☐ Anything that does not yet exist but should appear after implementation is marked as **target behavior** (“after implementation,” “target implementation,” “must”).
+- ☐ The primary product scenario is not called `fallback`, `edge case`, or `optional` without confirmation from codebase-analysis.
 
-- ☐ Описывает **состояние системы** (не результат переговоров, не процесс, не артефакт оценки)
-- ☐ Содержит **число** (%, мс, кол-во, коэффициент)
-- ☐ Нет запрещённых формулировок: «дать ответ», «принять решение», «оценить», «согласовать», «подготовить КП»
-
-**При нарушении:** переформулировать Goal или удалить, если он не про систему.
+**If violated:** rewrite the wording as target state or correct the PRD to match confirmed baseline.
 
 ---
 
-### 3. Чеклист — Functional Requirements
+### 2. Checklist — Goals
 
-Для каждого FR проверить:
+For each Goal, check:
 
-- ☐ Нет слова **«или»** при описании идентификаторов, полей, форматов (должен быть выбран один вариант)
-- ☐ Нет **«разумный»**, **«подходящий»**, **«настраиваемый»** без диапазона или дефолта
-- ☐ Каждый FR с внешним вызовом (API, webhook, интеграция) имеет **поведение при ошибке** — явный текст или `FR-X-err`
-- ☐ Нет двусмысленных формулировок, понятных только автору
-- ☐ **Implicit Call Contract AC (если в codebase-analysis.md есть секция `## Implicit Call Contracts`):** для каждого контракта из этой секции — найти соответствующий FR и проверить, что AC описывает конкретный **side-effect** (DB-запись, поле, сигнал), а не только return value или «высокоуровневый» исход. Правила оценки достаточности AC — см. `rules/implicit-call-contracts.md в каталоге скилла`.
-- ☐ Если FR > 7, требования сгруппированы по логическим блокам с подзаголовками
-- ☐ Внутри FR нет длинных архитектурных объяснений, которые должны жить в отдельном архитектурном блоке
+- ☐ It describes a **system state** (not a negotiation result, process, or estimate artifact).
+- ☐ It contains a **number** (%, ms, count, coefficient).
+- ☐ It contains none of the prohibited wording: “provide an answer,” “make a decision,” “estimate,” “approve,” “prepare a proposal.”
 
-**При нарушении:** уточнить FR in-place через StrReplace, добавив явный side-effect assertion.
+**If violated:** rewrite the Goal or remove it if it is not about the system.
 
 ---
 
-### 4. Чеклист — User Stories
+### 3. Checklist — Functional Requirements
 
-- ☐ Есть минимум **один negative story** (сценарий ошибки / недоступности)
-- ☐ Для фич типа `integration` или `backend`: есть story про retry / ручной fallback
+For each FR, check:
 
-**При нарушении:** добавить недостающую историю.
+- ☐ Do not use the word **“or”** to describe identifiers, fields, or formats (one option must be chosen).
+- ☐ Do not use **“reasonable,” “appropriate,” or “configurable”** without a range or default.
+- ☐ Each FR with an external call (API, webhook, integration) has **error behavior** — explicit wording or `FR-X-err`.
+- ☐ There is no ambiguous wording understandable only to the author.
+- ☐ **Implicit Call Contract AC (if codebase-analysis.md has an `## Implicit Call Contracts` section):** for every contract in that section, find the corresponding FR and check that AC describes the specific **side effect** (DB record, field, signal), not only the return value or high-level outcome. See `rules/implicit-call-contracts.md` in the skill directory for AC sufficiency criteria.
+- ☐ If there are more than 7 FRs, group requirements into logical blocks with subheadings.
+- ☐ FRs contain no long architecture explanations that belong in a separate architecture block.
 
----
-
-### 5. Чеклист — Corner Cases
-
-Проверить, что для применимых категорий есть либо FR, либо явный Non-Goal:
-
-| Категория | Покрыта в FR? | В Non-Goals? |
-|-----------|--------------|--------------|
-| Пустое состояние | | |
-| Одновременный доступ (race condition) | | |
-| Частичный сбой | | |
-| Большой объём / нагрузка | | |
-| Права доступа | | |
-| Повторное выполнение (идемпотентность) | | |
-| Устаревшие данные | | |
-| Отмена / откат | | |
-
-**Для каждой неохваченной применимой категории:** добавить FR или Non-Goal.
+**If violated:** clarify the FR in place using StrReplace, adding an explicit side-effect assertion.
 
 ---
 
-### 6. Чеклист — Open Questions
+### 4. Checklist — User Stories
 
-- ☐ Нет OQ без **владельца** (конкретная роль, не "Продукт")
-- ☐ Нет OQ без **дедлайна** (дата или milestone вида "до начала CP-X.Y")
-- ☐ Закрытые OQ отмечены `[Closed: ...]`
-- ☐ **Закрытые OQ удалены** из таблицы (строки с `[Closed: ...]` не остаются в финальном PRD)
+- ☐ There is at least **one negative story** (error / unavailability scenario).
+- ☐ For `integration` or `backend` features, there is a story about retry / manual fallback.
 
-**При нарушении владелец/дедлайн:** назначить владельца + дедлайн, либо отметить как закрытый.
-
-**Удаление закрытых OQ:**
-- Найти все строки таблицы OQ, содержащие `[Closed:` — удалить их через StrReplace.
-- Если после удаления таблица пуста (нет открытых OQ) — заменить содержимое раздела на: `*No open questions.*`
-- **Не удалять** сам раздел `## 8. Open Questions` — он должен оставаться в структуре PRD.
+**If violated:** add the missing story.
 
 ---
 
-### 7. Чеклист — Структура документа
+### 5. Checklist — Corner Cases
 
-- ☐ Нет раздела «8.1 Technical Questions» или блока диалога Step 5
-- ☐ Нет таблицы в формате `# | Business ref | Technical question`
-- ☐ Technical Considerations: ≤3 строки (только кросс-платформенные решения)
-- ☐ Есть отдельный раздел `## Acceptance Criteria`
-- ☐ Есть единый раздел `## Architecture & Contracts`
-- ☐ Архитектурная narrative-часть не размазана по PRD без одного central block
-- ☐ `Technical Considerations`, `Database Changes`, `Testing & Documentation Strategy` не дублируют архитектурный блок длинными объяснениями
+Check that each applicable category is covered either by an FR or an explicit Non-Goal:
 
-**При нарушении:** удалить артефакты диалога через StrReplace.
+| Category | Covered in FR? | In Non-Goals? |
+|----------|----------------|---------------|
+| Empty state | | |
+| Concurrent access (race condition) | | |
+| Partial failure | | |
+| Large volume / load | | |
+| Permissions | | |
+| Repeated execution (idempotency) | | |
+| Stale data | | |
+| Cancellation / rollback | | |
 
----
-
-### 7l. Чеклист — Acceptance Criteria
-
-- ☐ Раздел `## Acceptance Criteria` существует
-- ☐ Критерии приёмки имеют явную нумерацию `AC-N`
-- ☐ Каждый критерий проверяем и сформулирован как наблюдаемое условие
-- ☐ Каждый логический FR-блок или ключевой сценарий покрыт хотя бы одним AC
-
-**При нарушении:** добавить или перегруппировать критерии приёмки через StrReplace.
+**For each applicable uncovered category:** add an FR or Non-Goal.
 
 ---
 
-### 7m. Чеклист — Architecture Consolidation
+### 6. Checklist — Open Questions
 
-Если фича меняет runtime, boundaries, integration surface, source of truth, async flow или API contracts:
+- ☐ No OQ without an **owner** (a specific role, not “Product”).
+- ☐ No OQ without a **deadline** (date or milestone such as “before CP-X.Y”).
+- ☐ Closed OQs are marked `[Closed: ...]`.
+- ☐ **Closed OQs are removed** from the table (rows with `[Closed: ...]` must not remain in the final PRD).
 
-- ☐ Весь архитектурный narrative-материал собран в `## Architecture & Contracts`
-- ☐ В этом разделе есть boundaries / owned state / source of truth / execution surface / contracts / docs topology
-- ☐ Другие разделы либо ссылаются на архитектурный блок, либо содержат только свой слой, без повторного архитектурного эссе
+**If owner/deadline is missing:** assign an owner + deadline or mark the item closed.
 
-**При нарушении:** собрать архитектурный материал в единый блок и убрать размазывание по соседним разделам.
-
----
-
-### 7c. Чеклист — Execution Surface / Analytical Debt
-
-- ☐ В PRD отражены выводы из `Execution Surface Matrix`, если фича затрагивает async/multi-component surface
-- ☐ Нет неотражённых mixed-use task / queue / worker / callback path
-- ☐ `Analytical Debt Register` не содержит хвостов, которые уже должны были быть закрыты к Step 10
-
-**При нарушении:**
-- если это локальная недостающая формулировка — исправить PRD;
-- если найден новый `adjacent path`, `mixed-use surface`, `main scenario` или конфликт source of truth — вернуть статус `rewind_required`.
+**Remove closed OQs:**
+- Find every OQ table row containing `[Closed:` and remove it using StrReplace.
+- If the table is empty afterward (no open OQs), replace the section content with `*No open questions.*`.
+- **Do not remove** the `## 8. Open Questions` section itself; it must remain in the PRD structure.
 
 ---
 
-### 7d. Чеклист — Артефакты процесса (Process Artifacts)
+### 7. Checklist — Document Structure
 
-Проверить весь текст prd.md на наличие следов внутреннего процесса assessment. Финальный PRD — документ для разработчиков и стейкхолдеров; он должен содержать только решения, требования и оценки.
+- ☐ No “8.1 Technical Questions” section or Step 5 dialogue block.
+- ☐ No table in the format `# | Business ref | Technical question`.
+- ☐ Technical Considerations: ≤3 lines (cross-platform decisions only).
+- ☐ There is a separate `## Acceptance Criteria` section.
+- ☐ There is one unified `## Architecture & Contracts` section.
+- ☐ Architecture narrative is not scattered across the PRD without one central block.
+- ☐ Technical Considerations, Database Changes, and Testing & Documentation Strategy do not duplicate the architecture block with long explanations.
 
-**Запрещённые паттерны:**
-
-| Паттерн | Пример нарушения | Действие |
-|---------|-----------------|----------|
-| Ссылка на MBQ-ответ | `MBQ-N ответ: b) — Частично` | Удалить строку целиком |
-| Ссылка на шаг пайплайна в заголовке | `(из Business Clarification)`, `(из Step 5)` | Убрать скобочную часть из заголовка |
-| Упоминание закрытых OQ по номеру | `OQ-1 и OQ-3 закрыты — оценки твёрдые` | Удалить фразу; если нужно — переформулировать как факт: «все вопросы закрыты» или убрать совсем |
-| Ход рассуждений вместо решения | `ниже — анализ существующих решений и решение о переиспользовании` | Удалить; оставить только таблицу/вывод |
-| Варианты a/b/c из диалога Step 1/5 | `a) …; b) …; c) …` вне контекста Non-Goals | Удалить; оставить только выбранное решение |
-| Метки Completeness-блока | `Requirements clarity: 75%` | Удалить |
-| Служебные комментарии агента | `// TODO: уточнить`, `[PLACEHOLDER]`, `[TBD — ответить на Step 5]` | Удалить или заменить финальным значением |
-| Внутренние пометки процесса | `[resume checkpoint]`, `[scope changed]` | Удалить |
-| **«Приложение:» / «Note:» с отсылкой на шаг** | `Приложение: механизм будет определён в Step 5` | Удалить; вписать итоговое решение прямо в FR или оформить явным OQ |
-| **Вводная фраза к TC без содержания** | `На основе анализа кодовой базы приняты следующие решения:` | Удалить вводную фразу; TC должен начинаться с конкретного **TC-N: Название** |
-| **«Опциональные» OQ с known defaults** | `OQ-6 (опционально): Порт health endpoint (default: 8080)` | Удалить OQ; default вписать прямо в FR (например, `:8080/health`) |
-| **Закрытые OQ, оставшиеся в таблице** | OQ с ответом `Решено в TC-X` или `C (Hybrid)` в столбце «Решение» | Удалить строку; решение уже должно быть в FR/TC |
-
-**Действие:** для каждого найденного паттерна — удалить или заменить финальным текстом через StrReplace. Если после удаления абзац становится пустым — удалить абзац целиком.
+**If violated:** remove dialogue artifacts using StrReplace.
 
 ---
 
-### 7e. Чеклист — Terminology Audit
+### 7l. Checklist — Acceptance Criteria
 
-Проверить, что PRD не использует терминологию, искажающую реальную систему.
+- ☐ The `## Acceptance Criteria` section exists.
+- ☐ Acceptance criteria have explicit `AC-N` numbering.
+- ☐ Each criterion is testable and phrased as an observable condition.
+- ☐ Each logical FR block or key scenario is covered by at least one AC.
 
-- ☐ `fallback`, `edge case`, `optional` не используются для основного продуктового сценария
-- ☐ `already`, `existing`, `protected`, `guaranteed`, `symmetric` употреблены только там, где это подтверждено codebase-analysis или кодом
-- ☐ Не вводятся новые архитектурные термины, которых нет в системе (`signals`, `event bus`, `managed sync` и т.п.), если фактически используются другие механизмы
-
-**При нарушении:** заменить термин на точное описание факта или целевого состояния.
-
----
-
-### 7f. Чеклист — Язык документа (Russian Language)
-
-Весь PRD должен быть написан **исключительно на русском языке** (кроме технических исключений).
-
-**Проверка:**
-- ☐ Все разделы (Goals, FR, User Stories, Non-Goals, Open Questions, Risks) — на русском
-- ☐ Все описания в diagrams (node labels, edge labels, notes) — на русском
-- ☐ Все таблицы (Change Plan, Field Mapping) — заголовки и значения на русском
-
-**Допустимое использование английского:**
-- Имена переменных, функций, методов: `user_id`, `get_token()`
-- Технические термины без русского аналога: `JSON`, `REST API`, `webhook`, `OAuth2`
-- Названия внешних систем/сервисов: `Telegram`, `CRM Битрикс`, `Google Drive`
-- Математические обозначения и формулы
-
-**При нарушении:** если ≥10% текста (абзацов, фраз) на английском — переписать на русский через StrReplace. Примеры замен:
-- `User should receive email notification` → `Пользователь должен получить email-уведомление`
-- `Handle timeout gracefully` → `Корректно обрабатывать таймаут`
-- `Rate limit: 100 requests per minute` → `Rate limit: 100 запросов в минуту`
-
-**Действие:** сканировать весь текст; при нарушении — заменить через StrReplace.
+**If violated:** add or regroup acceptance criteria using StrReplace.
 
 ---
 
-### 7g. Чеклист — Docs End-State
+### 7m. Checklist — Architecture Consolidation
 
-Если фича меняет runtime-контракт, API, важный helper или пользовательский поток:
+If the feature changes runtime, boundaries, integration surface, source of truth, async flow, or API contracts:
 
-- ☐ В PRD определён хотя бы один **канонический** документ для финального runtime-контракта
-- ☐ Supporting docs и historical/assessment docs различены явно
-- ☐ В разделе Documentation Updates есть задача на **contradiction cleanup** между `Doc/`, `docs/` и `ai_docs/`
+- ☐ All architecture narrative is collected in `## Architecture & Contracts`.
+- ☐ This section contains boundaries / owned state / source of truth / execution surface / contracts / docs topology.
+- ☐ Other sections either refer to the architecture block or contain only their own layer, without repeating an architecture essay.
 
-**При нарушении:** добавить недостающую docs topology в PRD и в Documentation Updates.
-
----
-
-### 7b. Чеклист — Design Considerations (при наличии UI-работы)
-
-Применяется, если Feature Classification = `UI-only` или фича включает frontend-компоненты.
-
-- ☐ Секция **Design Considerations** в prd.md **не пустая** и не содержит только «optional» / «N/A»
-- ☐ Указан хотя бы один из артефактов: ссылка на макеты, Figma, wireframes, или явно написано «дизайн будет создан в Phase 0»
-- ☐ Если макеты/дизайн отсутствуют — в **Open Questions** есть OQ с владельцем и дедлайном: «Кто и когда создаёт дизайн?»
-
-**При нарушении:**
-- Если Design Considerations пустые — добавить OQ: «Design: Wireframes and UI mockups are not provided. Who is responsible and what is the deadline? Owner: [Designer/Product], Deadline: before CP-1.1»
-- Если OQ уже есть, но без владельца/дедлайна — назначить согласно правилам OQ Sync.
+**If violated:** collect architecture material in one block and remove duplication across neighboring sections.
 
 ---
 
-### 7h. Чеклист — Diagrams
+### 7c. Checklist — Execution Surface / Analytical Debt
 
-Применяется, если Feature Classification = `integration`, `architecture`, или `backend` с внешними зависимостями.
+- ☐ The PRD reflects findings from `Execution Surface Matrix` if the feature touches an async/multi-component surface.
+- ☐ No mixed-use task / queue / worker / callback path is unaccounted for.
+- ☐ `Analytical Debt Register` has no follow-ups that should already have been closed by Step 10.
 
-- ☐ Секция `## Diagrams` существует в prd.md
-- ☐ Нет placeholder-комментария `⚠️ Диаграммы будут добавлены` — если он остался, значит Step 10 не заполнил диаграммы
-- ☐ Для `integration`: есть sequence diagram (поток данных) и component diagram
-- ☐ Для `architecture`: есть component diagram
-- ☐ Секция `## Diagrams` существует в prd.md
-- ☐ Нет placeholder-комментария `⚠️ Диаграммы будут добавлены` — если он остался, значит Step 10 не заполнил диаграммы
-- ☐ Для `integration`: есть sequence diagram (поток данных) и component diagram
-- ☐ Для `architecture`: есть component diagram
-- ☐ Каждый блок ` ```mermaid ` закрыт соответствующим ` ``` `
-- ☐ **Mermaid syntax check** — для каждой диаграммы проверить:
-  - В `sequenceDiagram`: нет `<br/>`, `<...>` (HTML-теги) в именах участников и подписях стрелок; подписи однострочные или вынесены в `Note over`
-  - В `graph LR/TD`: нет незакрытых кавычек в `[" "]`, нет `<br/>` внутри node labels; спецсимволы (`/`, `(`, `)`, `-`) в label — в кавычках
-  - Нет зарезервированных Mermaid-слов в именах узлов без кавычек (`end`, `graph`, `note`, `loop`)
-  - Все `subgraph` закрыты словом `end`
-- ☐ Sequence diagram включает хотя бы один error path (`alt` / `else` блок)
-- ☐ Field Mapping: если маппинг полей упоминается в FR и полей ≥5 — есть таблица маппинга
-
-**При нарушении:**
-- Placeholder не заменён → сгенерировать диаграммы по правилам `prd-form-prd.md §3d` и вставить через StrReplace.
-- Секция отсутствует → создать и добавить обязательные диаграммы.
-- Нет error path в sequence → добавить `alt error` блок в Mermaid.
-- Синтаксическая ошибка → исправить через StrReplace, применяя правила syntax check выше.
+**If violated:**
+- if only a local wording is missing, fix the PRD;
+- if a new `adjacent path`, `mixed-use surface`, `main scenario`, or source-of-truth conflict was found, return `rewind_required`.
 
 ---
 
-### 7i. Чеклист — Database Changes
+### 7d. Checklist — Process Artifacts
 
-Применяется ко всем типам фич (`backend`, `integration`, `architecture`, `UI-only`).
+Check all of prd.md for traces of the internal assessment process. The final PRD is for developers and stakeholders; it must contain only decisions, requirements, and estimates.
 
-- ☐ Секция `## Database Changes` (или `## 7a. Database Changes`) существует в prd.md
-- ☐ Раздел **не пустой** и не содержит placeholder (`[TBD]`, `[заполнится в Step 10]`)
-- ☐ Если фича затрагивает БД: перечислены конкретные изменения (таблицы, поля, индексы, миграции)
-- ☐ Если фича **не** затрагивает БД: явно написано «No database changes required.»
-- ☐ **Data migration check:** миграции и backfill соответствуют утверждённым FR. Не требовать заполнения новой lookup/index/registry таблицы из старых записей, если этого нет в цели и scope.
+**Prohibited patterns:**
 
-**При нарушении:**
-- Раздел отсутствует → создать и заполнить на основе FR и `codebase-analysis.md`.
-- Раздел содержит placeholder → заполнить или указать «No database changes required.»
-- Раздел есть, но неконкретный (нет названий таблиц/полей) → уточнить или добавить OQ с владельцем и дедлайном.
-- Backfill отсутствует → оставить как есть, если он не нужен утверждённой цели. Если цель явно требует переноса существующих записей, уточнить источник, фильтр и способ выполнения.
+| Pattern | Example violation | Action |
+|---------|-------------------|--------|
+| Reference to MBQ answer | `MBQ-N answer: b) — Partial` | Delete the whole line |
+| Pipeline step reference in a heading | “(from Business Clarification),” “(from Step 5)” | Remove the parenthetical text from the heading |
+| Closed OQs referred to by number | “OQ-1 and OQ-3 are closed — estimates are firm” | Remove the phrase; if needed, rephrase as a fact: “all questions are closed,” or remove entirely |
+| Reasoning process instead of decision | “analysis of existing solutions and reuse decision below” | Delete; keep only the table/conclusion |
+| a/b/c options from Step 1/5 dialogue | `a) …; b) …; c) …` outside Non-Goals context | Delete; keep only the selected decision |
+| Completeness block labels | `Requirements clarity: 75%` | Delete |
+| Agent comments | `// TODO: clarify`, `[PLACEHOLDER]`, `[TBD — answer in Step 5]` | Delete or replace with the final value |
+| Internal process markers | `[resume checkpoint]`, `[scope changed]` | Delete |
+| **Appendix / Note pointing to a step** | `Appendix: mechanism will be determined in Step 5` | Delete; put the final decision in FR or create an explicit OQ |
+| **Empty intro to TC** | “Based on codebase analysis, the following decisions were made:” | Delete the intro; TC must start with a concrete **TC-N: Title** |
+| **“Optional” OQs with known defaults** | `OQ-6 (optional): Health endpoint port (default: 8080)` | Delete the OQ; put the default in the FR (for example, `:8080/health`) |
+| **Closed OQs left in the table** | OQ with answer `Resolved in TC-X` or `C (Hybrid)` in the “Decision” column | Delete the row; the decision must already be in FR/TC |
 
----
-
-### 7j. Чеклист — Markdown Rendering
-
-Проверить весь текст `prd.md` на паттерны, которые Markdown-рендерер интерпретирует иначе, чем задумано.
-
-**Паттерны нарушений:**
-
-| Паттерн | Пример нарушения | Почему ломается | Исправление |
-|---------|-----------------|-----------------|-------------|
-| Одиночная тильда `~` вокруг текста | `~0.6 спринта (~6 рабочих дней)` | Вторая `~` закрывает первую → ~~зачёркивание~~ | Заменить на `≈` или экранировать: `\~` |
-| Незакрытый `*` или `_` внутри слова | `_build_системы` | Может сформировать курсив там, где не нужно | Экранировать: `\_build\_` |
-| Незакрытые обратные кавычки `` ` `` | `код без закрывающей кавычки | Весь следующий текст превращается в code span | Добавить закрывающую кавычку |
-| `>` в начале строки без намерения цитирования | строка начинается с `> текст` случайно | Рендерится как blockquote | Убрать `>` или добавить пробел |
-| HTML-сущности в таблицах | `<br/>`, `&nbsp;` в ячейках таблицы | Ломают рендеринг в некоторых рендерерах | Заменить на пробел или `\n` вне таблицы |
-
-**Алгоритм проверки тильд (наиболее частая ошибка):**
-
-Для каждой строки, содержащей `~`:
-1. Подсчитать количество одиночных `~` (не `~~`) в строке.
-2. Если количество нечётное или ≥2 одиночных `~` в одной строке — **потенциальное зачёркивание**.
-3. Проверить: является ли `~` символом «приблизительно» (перед числом: `~50%`, `~6 дней`, `~0.6 спринта`) — заменить на `≈`.
-4. Если `~` — намеренное зачёркивание (`~~текст~~`) — оставить как есть (двойная тильда).
-
-**При нарушении:** заменить через StrReplace по конкретному месту нарушения.
+**Action:** delete or replace each found pattern with final text using StrReplace. If a paragraph becomes empty after deletion, remove the whole paragraph.
 
 ---
 
-### 7k. Чеклист — References
+### 7e. Checklist — Terminology Audit
 
-Применяется, если в prd.md есть раздел `## References` (или аналогичный).
+Check that the PRD does not use terminology that misrepresents the real system.
 
-- ☐ **Каждая ссылка имеет URL** — формат `[Название](https://...)` или явный путь к файлу
-- ☐ **Ссылки без URL удалены** — исключение см. ниже
+- ☐ `fallback`, `edge case`, `optional` are not used for the primary product scenario.
+- ☐ `already`, `existing`, `protected`, `guaranteed`, `symmetric` are used only where confirmed by codebase-analysis or code.
+- ☐ Do not introduce architecture terms absent from the system (`signals`, `event bus`, `managed sync`, etc.) when the actual mechanisms are different.
 
-**Правило удаления:**
-Удалить строку из References, если она:
-1. Не содержит кликабельной ссылки (URL в скобках или явного пути к файлу), **И**
-2. Не является ссылкой на документ анализируемого проекта
-
-**Исключение — сохранять без URL**, если строка ссылается на внутренний документ анализируемого проекта:
-- Внутренние PRD проекта (`PRD NN — ...` без URL — документы существуют внутри команды)
-- Blueprint-ы и spec-файлы из `ai_docs/` того же проекта
-- Любой документ, путь или название которого явно привязан к кодовой базе из Step 3/4
-
-**Действие:** удалить строки-нарушители через StrReplace. Если раздел References становится пустым — удалить весь раздел.
-
-> **Примеры:**
-> - `- [SugarCRM API](https://apidocs.sugarcrm.com/)` → **оставить** (есть URL)
-> - `- PRD 04 — Client Management (power-rent)` → **оставить** (внутренний документ проекта)
-> - `- Blueprint: external-automation.md` → **оставить** (внутренний документ проекта)
-> - `- Some article about REST APIs` → **удалить** (нет URL, не внутренний документ)
+**If violated:** replace the term with a precise description of fact or target state.
 
 ---
 
-### 8. Вывод результата
+### 7f. Checklist — Document Language
 
-Вывести пользователю:
+Write the entire PRD **in the selected assessment language** (except technical terms).
+
+**Check:**
+- ☐ All sections (Goals, FR, User Stories, Non-Goals, Open Questions, Risks) use the selected language.
+- ☐ All diagram descriptions (node labels, edge labels, notes) use the selected language.
+- ☐ All tables (Change Plan, Field Mapping) use the selected language for headings and values.
+
+**Allowed English:** code identifiers, technical terms without a clear equivalent, external system/service names, and mathematical notation. More generally, preserve proper names and code symbols.
+
+**If violated:** translate all natural-language text into the selected assessment language using StrReplace. Do not apply a fixed Russian-only requirement or a percentage threshold.
+
+**Action:** scan the entire document and replace language mismatches using StrReplace.
+
+---
+
+### 7g. Checklist — Docs End-State
+
+If the feature changes a runtime contract, API, important helper, or user flow:
+
+- ☐ The PRD identifies at least one **canonical** document for the final runtime contract.
+- ☐ Supporting docs and historical/assessment docs are explicitly distinguished.
+- ☐ Documentation Updates contains a **contradiction cleanup** task across `Doc/`, `docs/`, and `ai_docs/`.
+
+**If violated:** add the missing docs topology to the PRD and Documentation Updates.
+
+---
+
+### 7b. Checklist — Design Considerations (when UI work is present)
+
+Applies if Feature Classification is `UI-only` or the feature includes frontend components.
+
+- ☐ The **Design Considerations** section in prd.md is **not empty** and does not contain only “optional” / “N/A”.
+- ☐ It includes at least one artifact: link to mockups, Figma, wireframes, or an explicit statement that “design will be created in Phase 0”.
+- ☐ If mockups/design are missing, **Open Questions** contains an OQ with an owner and deadline: “Who creates the design, and when?”
+
+**If violated:**
+- If Design Considerations is empty, add an OQ: “Design: Wireframes and UI mockups are not provided. Who is responsible and what is the deadline? Owner: [Designer/Product], Deadline: before CP-1.1”.
+- If an OQ already exists but lacks an owner/deadline, assign them according to the OQ Sync rules.
+
+---
+
+### 7h. Checklist — Diagrams
+
+Applies if Feature Classification is `integration`, `architecture`, or `backend` with external dependencies.
+
+- ☐ The `## Diagrams` section exists in prd.md.
+- ☐ There is no placeholder comment saying diagrams will be added; if it remains, Step 10 did not fill in the diagrams.
+- ☐ For `integration`: there is a sequence diagram (data flow) and a component diagram.
+- ☐ For `architecture`: there is a component diagram.
+- ☐ The `## Diagrams` section exists in prd.md.
+- ☐ There is no placeholder comment saying diagrams will be added; if it remains, Step 10 did not fill in the diagrams.
+- ☐ For `integration`: there is a sequence diagram (data flow) and a component diagram.
+- ☐ For `architecture`: there is a component diagram.
+- ☐ Every ```mermaid``` block is closed with the corresponding ```.
+- ☐ **Mermaid syntax check** — check each diagram:
+  - In `sequenceDiagram`: no `<br/>` or `<...>` (HTML tags) in participant names or arrow labels; labels are one line or moved to `Note over`.
+  - In `graph LR/TD`: no unclosed quotes in `[" "]`; no `<br/>` inside node labels; quote labels with special characters (`/`, `(`, `)`, `-`).
+  - No reserved Mermaid words in unquoted node names (`end`, `graph`, `note`, `loop`).
+  - Every `subgraph` is closed with `end`.
+- ☐ The sequence diagram includes at least one error path (`alt` / `else` block).
+- ☐ Field Mapping: if field mapping is mentioned in FR and there are ≥5 fields, a mapping table exists.
+
+**If violated:**
+- Placeholder not replaced → generate diagrams according to `prd-form-prd.md §3d` and insert them with StrReplace.
+- Section missing → create it and add the required diagrams.
+- Sequence has no error path → add an `alt error` block to Mermaid.
+- Syntax error → fix with StrReplace, applying the syntax-check rules above.
+
+---
+
+### 7i. Checklist — Database Changes
+
+Applies to all feature types (`backend`, `integration`, `architecture`, `UI-only`).
+
+- ☐ The `## Database Changes` (or `## 7a. Database Changes`) section exists in prd.md.
+- ☐ The section is **not empty** and has no placeholder (`[TBD]`, “[fill in Step 10]”).
+- ☐ If the feature affects the DB, specific changes are listed (tables, fields, indexes, migrations).
+- ☐ If the feature does **not** affect the DB, an equivalent of “No database changes required.” is stated in the selected assessment language.
+- ☐ **Data migration check:** migrations and backfill match approved FRs. Do not require loading old records into a new lookup/index/registry table unless this is part of the goal and scope.
+
+**If violated:**
+- Section is missing → create and fill it based on FR and `codebase-analysis.md`.
+- Section contains a placeholder → fill it in or state the equivalent of “No database changes required.”
+- Section exists but is vague (no table/field names) → clarify or add an OQ with owner and deadline.
+- Backfill is missing → leave it as is if not needed for the approved goal. If the goal explicitly requires moving existing records, clarify the source, filter, and execution method.
+
+---
+
+### 7j. Checklist — Markdown Rendering
+
+Check all of `prd.md` for patterns that the Markdown renderer interprets differently than intended.
+
+**Violation patterns:**
+
+| Pattern | Example violation | Why it breaks | Fix |
+|---------|-------------------|---------------|-----|
+| Single tilde `~` around text | `~0.6 sprint (~6 working days)` | The second `~` closes the first → ~~strikethrough~~ | Replace with `≈` or escape: `\~` |
+| Unclosed `*` or `_` inside a word | `_build_system` | May create unintended italics | Escape: `\_build\_` |
+| Unclosed backticks | `code without a closing backtick | All following text becomes a code span | Add a closing backtick |
+| `>` at the start of a line without intending a quote | line accidentally starts with `> text` | Rendered as a blockquote | Remove `>` or add a space |
+| HTML entities in tables | `<br/>`, `&nbsp;` in table cells | Break rendering in some renderers | Replace with a space or `\n` outside the table |
+
+**Tilde check algorithm (most common error):**
+
+For each line containing `~`:
+1. Count single `~` characters (not `~~`) on the line.
+2. If the count is odd or there are ≥2 single `~` characters on one line, treat it as **possible strikethrough**.
+3. Check whether `~` means “approximately” (before a number: `~50%`, `~6 days`, `~0.6 sprint`) — replace with `≈`.
+4. If `~` is intentional strikethrough (`~~text~~`), leave it (double tilde).
+
+**If violated:** replace the specific location with StrReplace.
+
+---
+
+### 7k. Checklist — References
+
+Applies if prd.md contains a `## References` section (or equivalent).
+
+- ☐ **Every reference has a URL** — format `[Title](https://...)` or an explicit file path.
+- ☐ **References without a URL are removed** — see exception below.
+
+**Removal rule:**
+Remove a References line if it:
+1. Does not contain a clickable link (URL in parentheses or an explicit file path), **and**
+2. Does not refer to a document in the project being analyzed.
+
+**Exception — keep without URL** if the line refers to an internal document in the analyzed project:
+- Internal project PRDs (`PRD NN — ...` without URL — documents exist inside the team)
+- Blueprints and spec files from `ai_docs/` in the same project
+- Any document whose path or title is explicitly tied to the codebase from Steps 3/4
+
+**Action:** remove violating lines with StrReplace. If References becomes empty, remove the entire section.
+
+> **Examples:**
+> - `- [SugarCRM API](https://apidocs.sugarcrm.com/)` → **keep** (has URL)
+> - `- PRD 04 — Client Management (power-rent)` → **keep** (internal project document)
+> - `- Blueprint: external-automation.md` → **keep** (internal project document)
+> - `- Some article about REST APIs` → **remove** (no URL, not an internal document)
+
+---
+
+### 8. Show the Result
+
+Show the user:
 
 ```
 ## Step 11: PRD Self-Review
 
-### Найденные проблемы и предлагаемые правки
-- [Проблема и точное место]: [связь с Goal или проверенным риском] → [простая правка / переиспользуемый механизм]; [риск упрощения].
-- [Поведение или scope, требующие решения]: [почему нельзя вывести решение из PRD].
-(или «Проблем не найдено» с коротким указанием проверенных требований)
+### Findings and proposed edits
+- [Problem and exact location]: [connection to Goal or verified risk] → [simple edit / reusable mechanism]; [risk of simplification].
+- [Behavior or scope requiring a decision]: [why the decision cannot be inferred from the PRD].
+(or “No problems found,” with a brief statement of the requirements checked)
 
-### Статус
+### Status
 [pass without changes / pass with fixes / rewind_required / decision_required]
 ```
 
 ---
 
-### 9. Переход
+### 9. Transition
 
-- Если нет спорных мест, требующих решения пользователя, основной flow автоматически переходит к Step 12.
-- При pass with fixes основной flow применяет только однозначные правки в текущем scope, затем просит reviewer-а проверить их закрытие без повторного полного аудита.
+- If there are no disputed points requiring a user decision, the main flow proceeds automatically to Step 12.
+- For pass with fixes, the main flow applies only unambiguous edits within the current scope, then asks the reviewer to check that they are closed without rerunning the full audit.
 
 ---
 
-## Контракт выхода
+## Output Contract
 
-Кроме обычного `pass with fixes` / `pass without changes`, subagent может вернуть:
+In addition to ordinary `pass with fixes` / `pass without changes`, the subagent may return:
 
-- `rewind_required` — если в ходе self-review обнаружен:
-  - новый main scenario;
-  - adjacent path или mixed-use surface, который меняет цель, данные или существенный риск;
-  - конфликт source of truth / convergence, влияющий на утверждённое поведение.
-- `decision_required` — если найдено спорное место, которое нельзя закрыть ни механической правкой, ни rewind'ом и действительно требует выбора пользователя.
-- При `decision_required` subagent обязан вернуть `questions_for_user`:
+- `rewind_required` — if self-review finds:
+  - a new main scenario;
+  - an adjacent path or mixed-use surface that changes the goal, data, or a material risk;
+  - a source-of-truth / convergence conflict affecting approved behavior.
+- `decision_required` — if a disputed point cannot be closed with either a mechanical edit or rewind and genuinely requires a user choice.
+- With `decision_required`, the subagent must return `questions_for_user`:
   - `observed`
   - `why_it_matters`
   - `question`
   - `options`
-- Молчаливые допущения по same-class sibling feature, границе scope или спорной boundary запрещены.
+- Silent assumptions about same-class sibling features, scope boundaries, or disputed boundaries are prohibited.
 
-При `rewind_required` основной flow обязан:
-1. вернуться в Step 5;
-2. затем заново пройти Step 9;
-3. обновить Step 10;
-4. и только потом повторить Step 11.
+For `rewind_required`, the main flow must:
+1. return to Step 5;
+2. rerun Step 9;
+3. update Step 10;
+4. only then repeat Step 11.
 
-## Проверка соразмерности
-Проверить, что каждый Goal/FR относится к согласованной цели или проверенному ограничению, а baseline отделён от target-state. Не добавлять новые edge cases и архитектурные требования в Step 11: подробные атаки на простоту, reuse, legacy и оправданность проверок выполняются ролями A1/A2/A5/A8 в Step 12. Однозначные замечания передать как конкретные правки; спорное изменение поведения, scope или риска — как decision_required.
+## Proportionality Check
+
+Check that every Goal/FR relates to the agreed goal or a verified constraint, and that baseline is separate from target state. Do not add new edge cases or architecture requirements in Step 11: detailed attacks on simplicity, reuse, legacy, and whether checks are justified belong to roles A1/A2/A5/A8 in Step 12. Return unambiguous findings as specific edits; return disputed changes to behavior, scope, or risk as decision_required.

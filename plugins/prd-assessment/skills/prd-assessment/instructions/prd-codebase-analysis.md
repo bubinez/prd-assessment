@@ -1,226 +1,232 @@
 ---
 name: prd-codebase-analysis
-description: Step 4 of /prd-assessment. Analyze project structure, dependencies, entry points; save to codebase-analysis.md. Use when executing Step 4 of prd-assessment workflow.
+description: Step 4 of /prd-assessment. Analyze project structure, dependencies, and entry points; save the result to codebase-analysis.md. Use when executing Step 4 of the prd-assessment workflow.
 ---
 
 # PRD Assessment — Step 4: Codebase Analysis
 
-При выполнении Step 4 пайплайна /prd-assessment — следуй этой инструкции.
+When running Step 4 of the /prd-assessment pipeline, follow this instruction. Write generated analysis, checkpoints, and prompts in the selected assessment language.
 
 ## Input
-Подтверждённый project path (из Step 3).
+
+Confirmed project path (from Step 3).
 
 ---
 
-## Действия
+## Actions
 
 ### 1. Validate Path
-- Если path invalid/empty — report error; спроси корректный путь или «пропустить».
-- **Degraded:** user подтвердил skip → proceed с пустым Technical Appendix; flag в PRD.
+
+- If the path is invalid/empty, report the error and ask for a valid path or whether to “skip.”
+- **Degraded:** if the user confirms skip, proceed with an empty Technical Appendix and flag this in the PRD.
 
 ### 2. Analyze
+
 - **Structure:** folders, key files
 - **Dependencies:** package.json, requirements.txt, go.mod, pyproject.toml
-- **README:** обзор проекта
+- **README:** project overview
 - **Entry points:** main, app entry, CLI
-- **Shared utils:** общие модули
-- **Test setup:** структура тестов
-- **Build/deploy config:** конфигурация сборки
+- **Shared utils:** common modules
+- **Test setup:** test structure
+- **Build/deploy config:** build configuration
 
-### 2a. Baseline Reality Check (обязательно)
+### 2a. Baseline Reality Check (required)
 
-Перед выводами о целевой реализации отделить:
+Before making conclusions about target implementation, separate:
 
-| Категория | Что зафиксировать |
-|-----------|-------------------|
-| **Confirmed baseline** | Что уже существует в коде, тестах, docstring или проектной документации |
-| **Partial baseline** | Что реализовано частично или асимметрично |
-| **Missing** | Чего в системе действительно нет |
-| **Target state** | Что должно появиться после реализации |
+| Category | What to record |
+|----------|----------------|
+| **Confirmed baseline** | What already exists in code, tests, docstrings, or project documentation |
+| **Partial baseline** | What is partly or asymmetrically implemented |
+| **Missing** | What is genuinely absent from the system |
+| **Target state** | What should exist after implementation |
 
-Правила:
-- Любое утверждение, которое можно проверить локально, **нужно проверить сейчас**, а не оставлять как «проверим потом».
-- Если Business PRD описывает target-state как текущий baseline — отметить это как расхождение для Scope Checkpoint.
-- Если продуктовый основной path выглядит контринтуитивно (например, технически сложный, но встречается чаще всего) — явно отметить его как **main scenario**, а не fallback/edge case.
+Rules:
+- Any claim that can be checked locally **must be checked now**, not left as “we'll check later.”
+- If the Business PRD describes target state as the current baseline, mark this as a discrepancy for the Scope Checkpoint.
+- If the primary product path looks counterintuitive (for example, technically complex but most common), explicitly mark it as the **main scenario**, not a fallback/edge case.
 
-### 2b. Runtime Documentation Check (обязательно для критичных helper/API/status-contract)
+### 2b. Runtime Documentation Check (required for critical helper/API/status contracts)
 
-Для критичных runtime-контрактов и helper-ов проверить:
-- есть ли **docstring** на самом методе/классе;
-- есть ли описание в `Doc/`, `docs/` или `docs/`, `ai_docs/`;
-- какие документы являются **canonical**, какие **supporting**, какие **historical/assessment**;
-- есть ли противоречия между кодом, тестами и документацией.
+For critical runtime contracts and helpers, check:
+- whether the method/class itself has a **docstring**;
+- whether it is described in `Doc/`, `docs/`, or `ai_docs/`;
+- which documents are **canonical**, which are **supporting**, and which are **historical/assessment**;
+- whether code, tests, and documentation contradict one another.
 
-Если документация уже существует, но расходится с кодом — зафиксировать это как documentation drift, а не как открытый вопрос к пользователю.
+If existing documentation differs from the code, record documentation drift instead of asking the user an open question.
 
 ### 3. Map
-- Где новая фича впишется
+
+- Where the new feature fits
 - Integration points
-- Constraints: frameworks, conventions, лимиты
+- Constraints: frameworks, conventions, limits
 
-### 3a. Adjacent Scope Check (обязательно)
+### 3a. Adjacent Scope Check (required)
 
-До углубления в поздние шаги агент обязан собрать дешёвый `scope radar`, а не молча продолжать с первым найденным surface.
+Before deepening analysis or moving to later steps, the agent must build an inexpensive `scope radar` instead of silently continuing with the first surface found.
 
-Нужно явно выделить:
+Explicitly identify:
 
-| Категория | Что зафиксировать |
-|-----------|-------------------|
-| **Primary surface** | Что точно входит в scope по текущей постановке |
-| **Adjacent similar surfaces** | Соседние feature того же класса, которые выглядят похожими по смыслу или механике |
-| **Shared runtime surfaces** | Общие pipeline/task/status/fallback/orchestration seams |
-| **Scope forks** | Где выбор include/exclude/defer меняет PRD и поздние шаги |
+| Category | What to record |
+|----------|----------------|
+| **Primary surface** | What is definitely in scope under the current request |
+| **Adjacent similar surfaces** | Neighboring features of the same class that appear similar in meaning or mechanics |
+| **Shared runtime surfaces** | Shared pipeline/task/status/fallback/orchestration seams |
+| **Scope forks** | Where an include/exclude/defer choice changes the PRD and later steps |
 
-Правила:
-- Искать не только adjacent paths, но и **same-class sibling flows**.
-- Сначала определить, может ли sibling feature с общими runtime/pipeline/status semantics изменить результат, риск или поведение основной цели. Если нет — зафиксировать как out of scope без эскалации.
-- Не расширять scope только потому, что sibling feature похожа. Вынести её в Scope Checkpoint лишь при реальной развилке, которая меняет PRD.
-- Вопросы пользователю допустимы только для выбора, который нельзя закрыть по коду или уже принятым требованиям.
+Rules:
+- Search not only for adjacent paths but also for **same-class sibling flows**.
+- First determine whether a sibling feature sharing runtime/pipeline/status semantics could change the primary goal's outcome, risk, or behavior. If not, record it as out of scope without escalation.
+- Do not expand scope merely because a sibling feature is similar. Raise it in the Scope Checkpoint only for a genuine fork that changes the PRD.
+- Ask the user only about a choice that cannot be resolved from code or already accepted requirements.
 
-### 3b. External System Analysis (для `integration` — обязательно; для `backend`/`architecture` — если есть внешние зависимости)
+### 3b. External System Analysis (required for `integration`; for `backend`/`architecture` when external dependencies exist)
 
-Если Feature Classification = `integration` **или** PRD содержит упоминания внешних API / сторонних сервисов:
+If Feature Classification = `integration` **or** the PRD mentions external APIs / third-party services:
 
-#### Когда выполнять
+#### When to Run
 
-- **Обязательно:** Feature Classification = `integration`.
-- **По необходимости:** `backend` или `architecture`, если в FR/Goals упоминается внешний сервис, API, webhook от третьей стороны.
-- **Пропустить:** `UI-only` или фичи без внешних зависимостей.
+- **Required:** Feature Classification = `integration`.
+- **As needed:** `backend` or `architecture` when FR/Goals mention an external service, API, or third-party webhook.
+- **Skip:** `UI-only` or features without external dependencies.
 
-#### Источники информации
+#### Information Sources
 
-Агент **должен** попытаться получить информацию из всех доступных источников (в порядке приоритета):
+The agent **must** try to get information from every available source (in priority order):
 
-1. **Документация в проекте:** `docs/`, `ai_docs/`, README — ищи упоминания внешнего сервиса.
-2. **Существующие интеграции в коде:** grep по имени сервиса, URL паттернам, SDK импортам.
-3. **Публичная документация API:** если URL документации известен или выводим из названия сервиса — использовать WebFetch / WebSearch для получения:
-   - Base URL, версионирование API
-   - Аутентификация (API key, OAuth2, JWT, Basic)
-   - Rate limits / throttling
-   - Формат данных (JSON, XML, SOAP)
-   - Pagination
-   - Webhook support (входящие/исходящие)
-4. **Пользователь:** если документация недоступна или закрыта — спросить: «Есть ли у вас документация API [сервиса]? Прикрепите файл или дайте URL.»
+1. **Project documentation:** `docs/`, `ai_docs/`, README — search for mentions of the external service.
+2. **Existing integrations in code:** grep the service name, URL patterns, and SDK imports.
+3. **Public API documentation:** if the documentation URL is known or can be inferred from the service name, use WebFetch / WebSearch to find:
+   - base URL, API versioning;
+   - authentication (API key, OAuth2, JWT, Basic);
+   - rate limits / throttling;
+   - data format (JSON, XML, SOAP);
+   - pagination;
+   - webhook support (incoming/outgoing).
+4. **User:** if docs are unavailable or restricted, ask: “Do you have API documentation for [service]? Attach a file or provide a URL.”
 
-#### Что анализировать
+#### What to Analyze
 
-Для каждой внешней системы, упомянутой в PRD:
+For every external system mentioned in the PRD:
 
-| Аспект | Что выяснить | Влияние на PRD |
-|--------|-------------|----------------|
-| **Аутентификация** | Тип (API key, OAuth2, JWT); нужен ли refresh; кто выдаёт credentials | → FR: хранение секретов, ротация токенов |
-| **Rate limits** | Запросов в минуту/час; burst limits; что при превышении (429, backoff) | → FR: throttling, очередь, retry strategy |
-| **Формат данных** | JSON / XML / SOAP / GraphQL; encoding; max payload size | → FR: маппинг полей, валидация, трансформация |
-| **Версионирование** | Текущая версия API; deprecation policy; breaking changes history | → Risk: API может измениться; FR: версию зафиксировать |
-| **Sandbox / тестовая среда** | Есть ли sandbox; отличия от production; нужен ли отдельный ключ | → Change Plan: задача на настройку sandbox |
-| **Доступность / SLA** | Uptime гарантии; что при downtime; maintenance windows | → FR: fallback, retry; Risk: внешняя зависимость |
-| **Webhook support** | Есть ли webhooks; формат callback; retry policy провайдера | → FR: webhook handler, HMAC верификация |
-| **Pagination** | Тип (offset, cursor, page); max items per page | → FR: обработка больших объёмов данных |
-| **Error format** | Структура ошибок; коды; human-readable messages | → FR: маппинг ошибок, логирование |
-| **SDK / библиотеки** | Есть ли официальный SDK для нашего стека; качество; maintenance | → Technical decision: SDK vs raw HTTP |
+| Aspect | What to find out | Impact on PRD |
+|--------|------------------|---------------|
+| **Authentication** | Type (API key, OAuth2, JWT); whether refresh is needed; who issues credentials | → FR: secret storage, token rotation |
+| **Rate limits** | Requests per minute/hour; burst limits; behavior on limit (429, backoff) | → FR: throttling, queue, retry strategy |
+| **Data format** | JSON / XML / SOAP / GraphQL; encoding; max payload size | → FR: field mapping, validation, transformation |
+| **Versioning** | Current API version; deprecation policy; history of breaking changes | → Risk: API may change; FR: pin the version |
+| **Sandbox / test environment** | Whether a sandbox exists; differences from production; whether a separate key is needed | → Change Plan: sandbox setup task |
+| **Availability / SLA** | Uptime guarantees; downtime behavior; maintenance windows | → FR: fallback, retry; Risk: external dependency |
+| **Webhook support** | Whether webhooks exist; callback format; provider retry policy | → FR: webhook handler, HMAC verification |
+| **Pagination** | Type (offset, cursor, page); max items per page | → FR: handling large data volumes |
+| **Error format** | Error structure; codes; human-readable messages | → FR: error mapping, logging |
+| **SDK / libraries** | Official SDK for our stack; quality; maintenance | → Technical decision: SDK vs raw HTTP |
 
 #### Degraded
 
-- Публичная документация недоступна → спросить у пользователя URL или файл.
-- Пользователь не предоставил → зафиксировать как **OQ с владельцем и дедлайном** в prd.md: «External API documentation for [service] is not available. Owner: [PM/Tech Lead], Deadline: before CP-0.x».
-- Частичная информация → зафиксировать что известно; неизвестное → OQ.
+- Public documentation is unavailable → ask the user for a URL or file.
+- The user does not provide it → record an **OQ with an owner and deadline** in prd.md: “External API documentation for [service] is not available. Owner: [PM/Tech Lead], Deadline: before CP-0.x”.
+- Information is partial → record what is known; record unknowns as OQs.
 
 ### 3c. Prior Art Analysis
 
-Проверять существующий путь и близкие реализации, которые могут выполнить часть согласованной цели. Начинать с прямых callers, модели и service/helper; искать по проекту шире только по конкретному поведению или контракту из PRD.
+Check the existing path and nearby implementations that could achieve part of the agreed goal. Start with direct callers, the model, and the service/helper; search more broadly across the project only for specific behavior or a contract from the PRD.
 
-1. **Найти существующие реализации** по ключевым словам цели, сущности и конкретного контракта в релевантных модулях и документации проекта.
-2. **Проанализировать каждую найденную реализацию:**
+1. **Find existing implementations** using goal, entity, and specific contract keywords in relevant modules and project documentation.
+2. **Analyze each implementation found:**
 
-| Аспект | Что зафиксировать |
-|--------|-------------------|
-| **Где находится** | Путь к файлу/папке |
-| **Что делает** | Краткое описание (1–2 строки) |
-| **Механизмы** | Auth, feature flag, settings UI, webhook, error handling |
-| **Статус** | Активна в production / устаревшая / экспериментальная |
-| **Переиспользование** | Что можно взять as-is, что адаптировать, что нельзя |
-| **Конфликты** | Есть ли риск пересечения (дублирование endpoint, таблицы, флагов) |
+| Aspect | What to record |
+|--------|----------------|
+| **Location** | File/folder path |
+| **What it does** | Brief description (1–2 lines) |
+| **Mechanisms** | Auth, feature flag, settings UI, webhook, error handling |
+| **Status** | Active in production / outdated / experimental |
+| **Reuse** | What can be used as-is, adapted, or not used |
+| **Conflicts** | Whether overlap is possible (duplicate endpoint, table, flags) |
 
-3. **Вывод:** если аналогичный механизм покрывает цель — переиспользовать или расширить его, не проектировать заново. Зафиксировать решение кратко в `codebase-analysis.md`; добавлять в PRD секцию Prior Art только если она помогает понять существенную границу или выбор.
+3. **Conclusion:** if a similar mechanism covers the goal, reuse or extend it instead of designing from scratch. Briefly record the decision in `codebase-analysis.md`; add a Prior Art section to the PRD only when it helps explain a material boundary or choice.
 
-> ⚠️ **Формат секции `## 1.4 Prior Art` в prd.md — только финальный вывод:**
-> - Краткий список только тех механизмов, которые реально используются или отклоняются.
-> - Причина нового механизма, если существующий не подходит.
-> - **Запрещено:** вставлять ответы на вопросы MBQ (формат «MBQ-N ответ: X»), варианты a/b/c, объяснение хода анализа, фразы типа «ниже — анализ» или «решение о переиспользовании». PRD должен содержать решения, а не ход рассуждений.
+> ⚠️ **Format of the `## 1.4 Prior Art` section in prd.md — final conclusion only:**
+> - Briefly list only mechanisms that are actually used or rejected.
+> - Give the reason for a new mechanism if an existing one does not fit.
+> - **Prohibited:** inserting MBQ answers (format “MBQ-N answer: X”), a/b/c options, analysis process, or phrases such as “analysis below” or “reuse decision.” The PRD contains decisions, not reasoning history.
 
-> Если существующий механизм покрывает цель и его использование не меняет поведение или риск, зафиксировать переиспользование без отдельного вопроса пользователю. Эскалировать только если выбор между reuse и новым подходом меняет scope, поведение или подтверждённый риск.
+> If an existing mechanism covers the goal and using it does not change behavior or risk, record the reuse without a separate user question. Escalate only if the choice between reuse and a new approach changes scope, behavior, or a confirmed risk.
 
-### 3c.1. Request Path Audit (для `integration`, `architecture` — обязательно)
+### 3c.1. Request Path Audit (required for `integration` and `architecture`)
 
-Если Feature Classification = `integration` или `architecture` **и** фича вводит новый домен, proxy, CDN или меняет routing запросов:
+If Feature Classification = `integration` or `architecture` **and** the feature introduces a new domain, proxy, CDN, or changes request routing:
 
-#### Цель
+#### Goal
 
-Убедиться, что **каждый тип запроса** пользователя явно приписан к конкретному серверу/домену. Предотвращает ситуацию, когда часть ресурсов остаётся на старом сервере и не проходит через proxy.
+Ensure that **every request type** from the user is explicitly assigned to a specific server/domain. This prevents some resources from remaining on an old server and bypassing the proxy.
 
-#### Алгоритм
+#### Algorithm
 
-1. Выписать все **типы ресурсов**, которые запрашивает клиент (браузер/приложение): HTML-страницы, JS/CSS/images, API-вызовы, WebSocket, media.
-2. Для каждого типа — нарисовать полный путь: клиент → каждый hop (домен, протокол, сервис) → финальный ответ.
-3. Отметить хопы, которые **меняются** из-за фичи (переходят на новый домен/proxy).
-4. Проверить хопы, которые фича **не затронула**: они явно должны оставаться на старом сервере по замыслу — или это gap?
-5. Проверить: нет ли ссылок в HTML/JS/CSS (включая `{% static %}`, hardcode'd URLs, `STATIC_URL`), которые указывают на старый домен и не учтены в изменениях.
+1. List all **resource types** requested by the client (browser/app): HTML pages, JS/CSS/images, API calls, WebSocket, media.
+2. For each type, draw the full path: client → each hop (domain, protocol, service) → final response.
+3. Mark hops that **change** because of the feature (move to a new domain/proxy).
+4. Check unaffected hops: are they intentionally supposed to remain on the old server, or is this a gap?
+5. Check for HTML/JS/CSS links (including `{% static %}`, hardcoded URLs, `STATIC_URL`) that point to the old domain and are not covered by the changes.
 
-#### Результат
+#### Result
 
-Секция `## Request Path Audit` в `codebase-analysis.md` — таблица:
+Add a `## Request Path Audit` section to `codebase-analysis.md` with a table:
 
-| Тип ресурса | Текущий путь | Новый путь (после фичи) | Изменяется? | Gap? |
-|-------------|-------------|------------------------|-------------|------|
-| HTML (Web App страница) | browser → MAIN_DOMAIN → Django | browser → PROXY_DOMAIN → cmd/proxy → Django | ✅ | — |
-| JS/CSS статика | browser → MAIN_DOMAIN/static/ → Django | browser → PROXY_DOMAIN/app/static/ → Nginx (диск) | ✅ | — |
-| API вызов | browser → MAIN_DOMAIN/api/ → Django | browser → PROXY_DOMAIN/bot/api/ → cmd/proxy → Django | ✅ | — |
-| `{% static %}` ссылки в templates | генерируются как `/static/bot/...` | нужен `STATIC_URL = /app/static/` | ✅ | проверить |
+| Resource type | Current path | New path (after feature) | Changes? | Gap? |
+|---------------|--------------|--------------------------|----------|------|
+| HTML (Web App page) | browser → MAIN_DOMAIN → Django | browser → PROXY_DOMAIN → cmd/proxy → Django | ✅ | — |
+| JS/CSS static | browser → MAIN_DOMAIN/static/ → Django | browser → PROXY_DOMAIN/app/static/ → Nginx (disk) | ✅ | — |
+| API call | browser → MAIN_DOMAIN/api/ → Django | browser → PROXY_DOMAIN/bot/api/ → cmd/proxy → Django | ✅ | — |
+| `{% static %}` references in templates | generated as `/static/bot/...` | requires `STATIC_URL = /app/static/` | ✅ | check |
 
-**Симптом пропуска:** после деплоя часть запросов идёт напрямую на основной сервер, минуя proxy.
+**Symptom if skipped:** after deployment, some requests go directly to the main server and bypass the proxy.
 
-### 3d. Architectural Inefficiency Analysis (для `backend` и `architecture` — обязательно)
+### 3d. Architectural Inefficiency Analysis (required for `backend` and `architecture`)
 
-Если Feature Classification = `backend` или `architecture` — проанализировать, не затрагивает ли фича участки кода с архитектурными неэффективностями, которые стоит исправить попутно.
+For Feature Classification = `backend` or `architecture`, analyze whether the feature touches code with architectural inefficiencies worth fixing alongside it.
 
-#### Цель
+#### Goal
 
-Выявить паттерны, где текущая реализация работает, но неоптимальна по стоимости, производительности или сложности — и где фича создаёт естественную точку для рефакторинга.
+Find patterns where the current implementation works but is inefficient in cost, performance, or complexity, and where the feature creates a natural refactoring point.
 
-#### Что искать
+#### What to Look For
 
-| Паттерн | Примеры | Как искать |
-|---------|---------|------------|
-| **Дублирование вычислений** | Одни и те же данные вычисляются несколько раз в одном pipeline (например, эмбеддинги, дорогие SQL-запросы) | Трассировать путь данных от input до output; искать повторные вызовы одних функций с теми же аргументами |
-| **Выбрасываемые результаты** | Результат дорогого вычисления используется только для промежуточной проверки, затем выбрасывается, и похожий результат вычисляется заново | Искать функции, чей return value не сохраняется и не передаётся дальше |
-| **Неправильный уровень абстракции** | Логика находится в неподходящем месте (например, ML-вычисления в web-процессе, I/O в синхронном контексте) | Искать вызовы тяжёлых операций в контекстах без worker'ов |
-| **Избыточные roundtrip'ы** | N+1 запросов к БД, повторные HTTP-вызовы к одному endpoint | `select_related`/`prefetch_related` отсутствие; httpx/requests в цикле |
-| **Смешение ответственностей** | Один модуль делает несколько несвязанных вещей, что усложняет изменение каждой из них | Искать классы/функции с несколькими независимыми обязанностями |
-| **Объём данных — операционный риск** | Утверждённая цель включает backfill, массовый UPDATE или создание индекса на большой таблице (>50k) | Проверить размер только затронутой таблицы и зафиксировать метод выполнения. Не добавлять массовую обработку или backfill из-за одного факта изменения схемы |
+| Pattern | Examples | How to find it |
+|---------|----------|----------------|
+| **Duplicate computation** | The same data is computed multiple times in one pipeline (for example, embeddings, expensive SQL queries) | Trace data from input to output; look for repeated calls to the same functions with the same arguments |
+| **Discarded results** | An expensive result is used only for an intermediate check and discarded, then a similar result is recomputed | Look for functions whose return value is not saved or passed onward |
+| **Wrong abstraction level** | Logic is in the wrong place (for example, ML computation in a web process, I/O in a synchronous context) | Look for heavy operations called in contexts without workers |
+| **Excessive round trips** | N+1 DB queries, repeated HTTP calls to one endpoint | Missing `select_related`/`prefetch_related`; httpx/requests inside a loop |
+| **Mixed responsibilities** | One module does several unrelated things, making each harder to change | Look for classes/functions with several independent responsibilities |
+| **Data volume — operational risk** | The approved goal includes backfill, bulk UPDATE, or index creation on a large table (>50k) | Check the size of the affected table only and record the execution method. Do not add bulk processing or backfill just because the schema changes |
 
-#### Алгоритм
+#### Algorithm
 
-1. Для каждого модуля, который фича **читает или модифицирует** — проследить полный data flow через него.
-2. Задать вопрос: «Какие дорогие операции выполняются в этом пути?» (DB, ML-inference, HTTP, CPU-bound)
-3. Задать вопрос: «Эти операции выполняются ровно столько раз, сколько необходимо?»
-4. Если нет — зафиксировать как **Architectural Finding** (см. формат Output).
-5. **Writer-map (обязательно для `backend`/`architecture` при изменении схемы БД):** для каждой таблицы, которую PRD создаёт, изменяет или вводит инварианты для — найти **все места в кодовой базе**, которые пишут в неё (services, management commands, admin, migrations, signals, Celery tasks). Grep по имени модели и имени таблицы. Цель: убедиться, что новый инвариант (фильтр, ограничение, правило включения) соблюдается во **всех** writer-ах, а не только в основном сервисе. Несоответствующие writer-ы → выводить в Scope Checkpoint как затронутые файлы.
+1. For each module the feature **reads or modifies**, trace the complete data flow through it.
+2. Ask: “What expensive operations run on this path?” (DB, ML inference, HTTP, CPU-bound)
+3. Ask: “Do these operations run exactly as many times as needed?”
+4. If not, record an **Architectural Finding** (see Output format).
+5. **Writer map (required for `backend`/`architecture` when the DB schema changes):** for each table the PRD creates, changes, or adds invariants for, find **every place in the codebase** that writes to it (services, management commands, admin, migrations, signals, Celery tasks). Grep for the model name and table name. The goal is to ensure the new invariant (filter, constraint, inclusion rule) is enforced by **all** writers, not just the main service. Report noncompliant writers in the Scope Checkpoint as affected files.
 
-#### Правило Architectural Findings
+#### Architectural Finding Rule
 
-1. Фиксировать finding, только если он относится к пути фичи, мешает переиспользованию или создаёт существенный подтверждённый риск.
-2. Для такого finding сравнить исправление с более простым вариантом и существующими механизмами.
-3. Не добавлять несвязанную архитектурную работу в текущий PRD и не требовать отдельной записи о техдолге для каждого замечания.
-4. Если решение однозначно следует из цели и кода — рекомендовать его без вопроса. Выносить в Scope Checkpoint только выбор, который меняет цель, пользовательское поведение или существенный риск.
-5. Не считать workaround автоматически ошибочным: оценивать, закрывает ли он цель и риск в согласованном scope. Если нет — показать конкретное последствие.
+1. Record a finding only if it relates to the feature path, blocks reuse, or creates a material confirmed risk.
+2. For such a finding, compare the fix with a simpler option and existing mechanisms.
+3. Do not add unrelated architecture work to the current PRD or require a separate tech-debt entry for every observation.
+4. If the decision clearly follows from the goal and code, recommend it without asking. Raise it in the Scope Checkpoint only if the choice changes the goal, user behavior, or a material risk.
+5. Do not assume a workaround is wrong: assess whether it achieves the goal and controls risk within the agreed scope. If not, show the specific consequence.
+
 ### 4. Output
-Сохрани в `docs/<feature-slug>/codebase-analysis.md`:
+
+Save to `docs/<feature-slug>/codebase-analysis.md`:
 
 ```markdown
 # Codebase Analysis — [Feature]
 
 ## Structure
-[Описание структуры папок и ключевых файлов]
+[Description of folder structure and key files]
 
 ## Dependencies
 [package.json / requirements.txt / etc.]
@@ -229,109 +235,112 @@ description: Step 4 of /prd-assessment. Analyze project structure, dependencies,
 [main, app, CLI]
 
 ## Integration Points
-[Где фича интегрируется]
+[Where the feature integrates]
 
 ## Constraints
-[Frameworks, conventions, ограничения]
+[Frameworks, conventions, limitations]
 
 ## Baseline Reality Check
 
-| Область | Confirmed baseline | Partial / gap | Target state |
-|---------|--------------------|---------------|--------------|
-| [Поведение / контракт] | [что подтверждено] | [что реализовано частично или отсутствует] | [что должно быть после реализации] |
+| Area | Confirmed baseline | Partial / gap | Target state |
+|------|--------------------|---------------|--------------|
+| [Behavior / contract] | [what is confirmed] | [what is partly implemented or missing] | [what should exist after implementation] |
 
 ## Runtime Documentation
 
-- **Canonical doc:** [путь или «не определён»]
-- **Supporting docs:** [список]
-- **Historical / assessment docs:** [список]
-- **Documentation drift:** [что расходится между кодом и docs]
+- **Canonical doc:** [path or “not identified”]
+- **Supporting docs:** [list]
+- **Historical / assessment docs:** [list]
+- **Documentation drift:** [what differs between code and docs]
 
-## Prior Art (если применимо)
+## Prior Art (if applicable)
 
-### [Название существующей реализации]
-- **Путь:** [pages/api/integrations/... или lib/...]
-- **Что делает:** [краткое описание]
-- **Механизмы:** [auth, feature flag, settings UI, webhook handler]
-- **Статус:** [production / устаревшая]
-- **Переиспользовать:** [что именно и как]
-- **Конфликты:** [есть/нет; если есть — что пересекается]
+### [Existing implementation name]
+- **Path:** [pages/api/integrations/... or lib/...]
+- **What it does:** [brief description]
+- **Mechanisms:** [auth, feature flag, settings UI, webhook handler]
+- **Status:** [production / outdated]
+- **Reuse:** [what exactly and how]
+- **Conflicts:** [yes/no; if yes, what overlaps]
 
-## External Systems (если применимо)
+## External Systems (if applicable)
 
-### [Название системы 1]
-- **API Docs:** [URL или «не доступна — см. OQ-X»]
-- **Auth:** [тип аутентификации]
-- **Rate Limits:** [лимиты или «неизвестно»]
+### [System name 1]
+- **API Docs:** [URL or “unavailable — see OQ-X”]
+- **Auth:** [authentication type]
+- **Rate Limits:** [limits or “unknown”]
 - **Data Format:** [JSON/XML/etc.]
-- **Versioning:** [текущая версия, deprecation policy]
-- **Sandbox:** [есть/нет, URL]
+- **Versioning:** [current version, deprecation policy]
+- **Sandbox:** [yes/no, URL]
 - **SLA / Availability:** [uptime, maintenance windows]
-- **Webhooks:** [поддержка, формат]
-- **SDK:** [есть/нет, название, качество]
-- **Ключевые ограничения:** [что влияет на реализацию]
-- **Риски:** [breaking changes, downtime, pricing changes]
+- **Webhooks:** [support, format]
+- **SDK:** [yes/no, name, quality]
+- **Key constraints:** [what affects implementation]
+- **Risks:** [breaking changes, downtime, pricing changes]
 
-## Architectural Findings (если применимо)
+## Architectural Findings (if applicable)
 
-### [Название неэффективности]
-- **Паттерн:** [дублирование вычислений / выбрасываемый результат / неправильный уровень абстракции / N+1 / смешение ответственностей]
-- **Где:** [file:line → file:line]
-- **Описание:** [что именно неэффективно и почему]
-- **Стоимость проблемы:** [примерный overhead: N дополнительных вызовов get_embedding() на вакансию, ~X сек/запрос, $Y/месяц, etc.]
-- **Правильное решение:** [конкретное архитектурное исправление, не workaround]
-- **Решение пользователя:** [a — исправить / b — техдолг / c — оставить как есть]
+### [Inefficiency name]
+- **Pattern:** [duplicate computation / discarded result / wrong abstraction level / N+1 / mixed responsibilities]
+- **Where:** [file:line → file:line]
+- **Description:** [what is inefficient and why]
+- **Cost of the problem:** [approximate overhead: N extra get_embedding() calls per vacancy, ~X sec/request, $Y/month, etc.]
+- **Correct solution:** [specific architectural fix, not a workaround]
+- **User decision:** [a — fix / b — tech debt / c — leave as is]
 ```
 
 ### 5. Scope Checkpoint (→ Step 2)
 
-После сохранения `codebase-analysis.md` — обязательно выполнить:
+After saving `codebase-analysis.md`, do the following:
 
-1. Сформулировать **список изменений картины** относительно Business PRD из Step 2:
-   - Новые технические ограничения (например: "используемая библиотека не поддерживает X")
-   - Несовместимости (например: "существующая схема БД конфликтует с предложенным подходом")
-   - Упрощения (например: "нужный модуль уже существует, объём меньше ожидаемого")
-   - Расхождения между confirmed baseline и target-state формулировками в PRD
-   - Main scenario, который был ошибочно описан как fallback/edge case
-   - Документационные противоречия и необходимость выбрать canonical doc
-   - Same-class sibling flows или shared runtime surfaces, если они способны изменить согласованную цель, поведение или риск
+1. Form a **list of changes to the picture** compared with the Business PRD from Step 2:
+   - new technical constraints (for example: “the library in use does not support X”);
+   - incompatibilities (for example: “the existing DB schema conflicts with the proposed approach”);
+   - simplifications (for example: “the required module already exists, so scope is smaller than expected”);
+   - discrepancies between confirmed baseline and target-state wording in the PRD;
+   - a main scenario that was incorrectly described as a fallback/edge case;
+   - documentation contradictions and whether a canonical doc must be chosen;
+   - same-class sibling flows or shared runtime surfaces if they could change the agreed goal, behavior, or risk.
 
-2. Если есть findings, способные изменить цель, scope, поведение или существенный риск, вывести пользователю:
+2. If findings could change the goal, scope, behavior, or a material risk, show the user:
+
    ```
    ## Scope Checkpoint (Step 4 → Step 2?)
-   
-   Анализ кодовой базы выявил:
-   - [список изменений, если есть]
-   - [Adjacent similar surfaces / same-class sibling flows, если есть]
-   
-   Это влияет на scope или Goals из PRD?
-   - a) Да — нужно пересмотреть Goals/FR (вернуться в Step 2)
-   - b) Нет — продолжить в Step 5
+
+   Codebase analysis found:
+   - [list changes, if any]
+   - [Adjacent similar surfaces / same-class sibling flows, if any]
+
+   Does this affect the PRD scope or Goals?
+   - a) Yes — revisit Goals/FR (return to Step 2)
+   - b) No — continue to Step 5
    ```
 
-   Задавать decision-shaped вопрос о sibling flow только если выбор действительно меняет согласованную цель, поведение или риск:
+   Ask a decision-shaped question about a sibling flow only if the choice genuinely changes the agreed goal, behavior, or risk:
 
    ```text
-   Вижу ещё [Sibling Feature]: она использует похожий [runtime/pipeline/status] surface.
-   Включаем её в scope этого PRD или фиксируем как explicit out-of-scope?
+   I also found [Sibling Feature], which uses a similar [runtime/pipeline/status] surface.
+   Should it be included in this PRD's scope or recorded as explicitly out of scope?
    ```
 
-3. При ответе **a** → выполнить Step 2 (ревизия prd.md), затем продолжить в Step 5.
-4. При ответе **b** → продолжить в Step 5.
+3. If the answer is **a** → run Step 2 (revise prd.md), then continue to Step 5.
+4. If the answer is **b** → continue to Step 5.
 
-Если подходящих для решения findings нет — не задавать checkpoint-вопрос; показать краткий summary и автоматически перейти в Step 5.
+If there are no findings requiring a decision, do not ask a checkpoint question; show a brief summary and proceed automatically to Step 5.
 
 ### 6. Degraded
-- Path invalid и user не подтвердил skip → **Critical stop**.
-- Analysis частично failed → сохрани что удалось; flag в PRD.
+
+- Invalid path and user has not confirmed skip → **Critical stop**.
+- Analysis partially fails → save what was completed; flag this in the PRD.
 
 ---
 
 ## Completeness
+
 - 25% — Path set
 - 50% — Partial analysis (structure, dependencies)
-- 60% — Baseline Reality Check и Runtime Documentation Check выполнены
-- 70% — Full internal analysis, constraints выявлены
-- 75% — Architectural Inefficiency Analysis выполнен (для `backend`/`architecture`) или N/A
-- 80% — External Systems проанализированы (для `integration`) или N/A
-- 100% — Scope Checkpoint пройден (включая эскалацию Architectural Findings при их наличии)
+- 60% — Baseline Reality Check and Runtime Documentation Check complete
+- 70% — Full internal analysis; constraints identified
+- 75% — Architectural Inefficiency Analysis complete (for `backend`/`architecture`) or N/A
+- 80% — External Systems analyzed (for `integration`) or N/A
+- 100% — Scope Checkpoint complete (including escalation of Architectural Findings, if present)

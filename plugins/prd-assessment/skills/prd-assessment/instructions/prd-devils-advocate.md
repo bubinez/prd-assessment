@@ -1,304 +1,306 @@
 ---
 name: prd-devils-advocate
-description: Step 12 of /prd-assessment. Devil's Advocate Review — role-based stress-test of PRD before decomposition. Use when executing Step 12 of prd-assessment workflow.
+description: Step 12 of /prd-assessment. Devil's Advocate Review — role-based stress test of the PRD before decomposition. Use when executing Step 12 of the prd-assessment workflow.
 ---
 
 # PRD Assessment — Step 12: Devil's Advocate Review
 
-При выполнении Step 12 пайплайна /prd-assessment — следуй этой инструкции.
+When running Step 12 of the /prd-assessment pipeline, follow this instruction.
 
-Шаг выполняется **агентом самостоятельно**: агент играет все роли, генерирует атаки и защиту. Пользователю выводятся **только нерешённые разногласия**.
+The step is performed **independently by the agent**: the agent plays all roles and generates attacks and defenses. Show the user **only unresolved disagreements**.
 
 ## Input
-PRD (`prd.md` после Step 11 Self-Review), `codebase-analysis.md`.
+PRD (`prd.md` after Step 11 Self-Review), `codebase-analysis.md`.
 
 ---
 
-## Концепция
+## Concept
 
-Step 11 проверяет PRD по **формальным** guard rails (формулировки, структура, чеклисты).
-Step 12 проверяет PRD по **содержательным** критериям: полнота процессов, безопасность, UX, архитектурная целесообразность — через **ролевую симуляцию стейкхолдеров**.
+Step 11 checks the PRD against **formal** guard rails (wording, structure, checklists).
+Step 12 checks the PRD against **substantive** criteria: process completeness, safety, UX, and architectural soundness — through **role-based stakeholder simulation**.
 
-Отдельный фокус этого шага: поймать ошибки, которые формальный чеклист не видит:
-- перепутанный **main scenario** и fallback/edge case;
-- незафиксированная **symmetry** у парных действий;
-- неописанная **convergence** между локальным состоянием и внешней системой;
-- **documentation drift** и отсутствие канонического runtime-документа.
+A separate focus is finding errors the formal checklist misses:
+- a confused **main scenario** and fallback/edge case;
+- undocumented **symmetry** for paired actions;
+- undocumented **convergence** between local state and an external system;
+- **documentation drift** and the absence of a canonical runtime document.
 
 ---
 
-## Роли
+## Roles
 
-## Протокол вживания в роль
+## Role Immersion Protocol
 
-Этот шаг не считается выполненным, если агент просто пробежал чеклист общими словами.
-Агент действует не как "защитник решения", а как "конструктивный оппонент".
-Для каждой применимой роли агент обязан:
-- сформулировать хотя бы одну **конкретную** атаку от лица этой роли, а не абстрактное «всё ли учтено?»;
-- опираться на реальные FR / диаграммы / codebase findings;
-- показать, почему роль либо нашла gap, либо была убедительно отбита;
-- не подменять ролевой стресс-тест пересказом уже известных выводов.
+This step is incomplete if the agent merely runs through a checklist in general terms.
+The agent acts as a “constructive opponent,” not as a “defender of the decision.”
+For each applicable role, the agent must:
+- formulate at least one **specific** attack from that role's perspective, not a generic “is everything covered?”;
+- rely on real FRs / diagrams / codebase findings;
+- show why the role found a gap or was convincingly answered;
+- not substitute a recap of known findings for the role-based stress test.
 
-Если роль нерелевантна для фичи, это нужно явно кратко зафиксировать, а не молча пропустить.
+If a role is irrelevant to the feature, briefly record that explicitly instead of silently skipping it.
 
-### Атакующие роли
+### Attacking Roles
 
-| # | Роль | Фокус | Когда применяется |
-|---|------|-------|-------------------|
-| A1 | **Вредный проджект** | Недостающие процессы, handoff-ы, зависимости от людей | Всегда |
-| A2 | **Скептичный архитектор** | Уже реализованный функционал, избыточность | Всегда |
-| A3 | **Параноидальный безопасник** | Дыры в безопасности, PII, compliance | integration, backend, architecture |
-| A4 | **Капризный пользователь** | UX-провалы, edge cases глазами юзера | UI-only, backend, integration |
-| A5 | **QA-перфекционист** | Системные corner cases: проверяет, что FR реально покрывают edge cases, а не только happy path | Всегда |
-| A6 | **Архитектор-визуал** | Требует диаграммы потока данных и компонентов — без них не может оценить корректность решения | integration, backend, architecture |
-| A7 | **Новый член команды** | Читает PRD «с нуля» и требует диаграммы, потому что без них не понимает, что происходит | integration, architecture |
-| A8 | **DBA / Архитектор данных** | Атакует раздел Database Changes: полнота схемы, миграции, производительность, целостность данных | backend, integration, architecture; пропускать для UI-only |
-| A9 | **Противник техдолга** | Проверяет, что findings, влияющие на согласованную цель или существенный риск, учтены без захвата несвязанного техдолга | backend, architecture; только если в codebase-analysis.md есть секция `## Architectural Findings` |
-| A10 | **QA Lead / Test Strategy Reviewer** | Атакует раздел Testing & Documentation Strategy: полнота test coverage, актуализация docs, отсутствие тестов для критических путей | Всегда |
-| A11 | **Deployment Engineer** | Проверяет, что каждый артефакт (HTML, JS, CSS, бинарник, конфиг) явно приписан к конкретному серверу/домену и способу доставки. Ловит «появится само» | integration, architecture |
+| # | Role | Focus | When to apply |
+|---|------|-------|---------------|
+| A1 | **Hostile Project Manager** | Missing processes, handoffs, dependencies on people | Always |
+| A2 | **Skeptical Architect** | Already implemented functionality, excess complexity | Always |
+| A3 | **Paranoid Security Reviewer** | Security gaps, PII, compliance | integration, backend, architecture |
+| A4 | **Capricious User** | UX failures, user-facing edge cases | UI-only, backend, integration |
+| A5 | **QA Perfectionist** | System corner cases: checks that FRs actually cover edge cases, not just pass a Step 11 Self-Review checkbox | Always |
+| A6 | **Visual Architect** | Requires data-flow and component diagrams to assess solution correctness | integration, backend, architecture |
+| A7 | **New Team Member** | Reads the PRD from scratch and requires diagrams to understand the design | integration, architecture |
+| A8 | **DBA / Data Architect** | Attacks Database Changes: schema completeness, migrations, performance, data integrity | backend, integration, architecture; skip for UI-only |
+| A9 | **Tech Debt Opponent** | Checks that findings affecting the agreed goal or a material risk are addressed without taking on unrelated tech debt | backend, architecture; only if codebase-analysis.md has an `## Architectural Findings` section |
+| A10 | **QA Lead / Test Strategy Reviewer** | Attacks Testing & Documentation Strategy: test coverage completeness, docs updates, missing tests for critical paths | Always |
+| A11 | **Deployment Engineer** | Checks that every artifact (HTML, JS, CSS, binary, config) is explicitly assigned to a server/domain and delivery method. Catches “it will just appear” | integration, architecture |
 
-### Защитная роль
+### Defensive Role
 
-| # | Роль | Фокус |
+| # | Role | Focus |
 |---|------|-------|
-| D1 | **Защитник PRD (Lead)** | Обосновывает решения PRD, ссылаясь на конкретные FR, Goals, Risks |
+| D1 | **PRD Defender (Lead)** | Justifies PRD decisions by citing specific FRs, Goals, and Risks |
 
 ---
 
-## Действия
+## Actions
 
-### 1. Загрузить контекст
+### 1. Load Context
 
-- Прочитать `prd.md` (Goals, FR, User Stories, Non-Goals, OQ, Risks).
-- Прочитать `codebase-analysis.md`.
-- Определить Feature Classification (из Step 1) для выбора применимых ролей.
-
----
-
-### 2. Для каждой применимой атакующей роли — раунд атаки
-
-Агент последовательно «надевает шляпу» каждой роли и генерирует **2–4 атакующих вопроса/утверждения**.
-
-#### A1 — Вредный проджект (процессы и зависимости)
-
-Из банка вопросов (выбрать применимые, не все):
-
-1. Есть ли задача на получение доступов / ключей / credentials от внешней стороны?
-2. Кто и когда проводит демо/приёмку с клиентом? Есть ли это в Change Plan?
-3. Есть ли задача на runbook / документацию для поддержки?
-4. Кто валидирует данные после миграции / первого запуска?
-5. Учтён ли план отката (rollback), если фича сломает прод?
-6. Code review, тестирование на staging — учтены в оценках или «бесплатно»?
-7. Есть ли задача на мониторинг / алерты / healthcheck для нового функционала?
-8. Кто отвечает за обновление API-документации?
-9. Есть ли зависимость от действий клиента (предоставить данные, подтвердить формат)?
-10. Что произойдёт, если этот проект заморозят на 3 месяца — нужен ли «консервационный» план?
-11. *(для `integration`):* Проанализирована ли документация внешнего API в codebase-analysis.md (§ External Systems)? Все ли аспекты покрыты (rate limits, sandbox, SLA)? Нет ли пробелов, оформленных как OQ без дедлайна?
-12. *(для `integration`):* Есть ли задача на настройку sandbox / тестовой среды внешнего сервиса? Кто запрашивает тестовые credentials?
-13. *(для `integration` с external party):* Если часть реализации выполняет внешняя команда (клиент, партнёр) — заложено ли время нашей команды на **поддержку** в период их разработки? (ответы на вопросы, review PR, совместные тесты, bug-fix по их отзывам). Если нет — это **систематическое занижение оценки**: разработчик де-факто тратит это время, но оно нигде не учтено.
-14. *(для `integration`, `architecture`):* Есть ли в PRD диаграмма потока данных? Без неё невозможно составить Change Plan — неизвестно, какие handoff-ы между системами нужно планировать.
-15. *(для фич с runtime docs):* После реализации останется один канонический документ или команда получит ещё один слой противоречащих описаний? Где это зафиксировано в PRD и Change Plan?
-16. Для каждой операционной задачи, rollout-проверки или документации: она нужна для достижения Goal или проверенного ограничения? Удалить процессную работу, которая добавлена только «на всякий случай».
-
-#### A2 — Скептичный архитектор (избыточность)
-
-1. Проверены ли существующие модули на прямом пути фичи и ближайшие общие механизмы — есть ли код, который уже покрывает часть Goal?
-2. Нет ли feature-flag или конфигурации, которая включит нужный функционал без нового кода?
-3. Можно ли решить задачу расширением конфига / параметризацией вместо нового модуля?
-4. Можно ли переиспользовать существующую модель, service, flow или helper? Если нет — что конкретно мешает?
-5. Что если не делать эту фичу вообще — каков реальный бизнес-ущерб в цифрах?
-6. Нет ли в codebase-analysis.md упоминания модулей, которые покрывают 80%+ требуемого?
-7. Можно ли заменить custom-реализацию на SaaS / managed service?
-8. *(для `integration`):* Не заложена ли избыточно сложная схема взаимодействия (авторизация, протокол, маппинг), если внешняя система поддерживает более простой вариант? Проверь: может, вместо OAuth2 + custom webhook достаточно статичного API key; вместо двусторонней синхронизации — одностороннего push; вместо значительных доработок на стороне внешней системы — готового механизма, который она уже предоставляет. *(Пример: «Не верю, что нужна такая сложная авторизация через значительные доработки на стороне CRM. Поищи более простое решение.»)*
-9. *(для `integration`, `architecture`):* Component diagram в PRD — участники диаграммы совпадают с реальными сервисами из codebase-analysis.md? Или там абстракции вроде «Backend», «Frontend», «CRM» без указания конкретных модулей и протоколов?
-10. Включены ли поддержка старых форматов/состояний, обратная совместимость, backfill или healing без прямого требования и связи с Goal?
-
-#### Обязательная атака A2 — переусложнение MVP
-
-Задай к конкретным пунктам PRD вопрос: **«Что в PRD переусложнено, является over-engineering или избыточно для MVP?»** Проверяй не только архитектуру, но и FR, схемы входа/выхода, состояния и ошибки, алгоритмы, защитные проверки, экспериментальные блокеры, тесты, документацию и детализацию Change Plan. Для каждого кандидата укажи конкретное место, зачем оно требуется и его источник, более простой вариант, сохраняемые требования и риск упрощения. Учитывай уже подтверждённые пользователем факты и проверенные механизмы проекта; не требуй повторных подтверждений без причины. Сверяй упрощение с обязательными правилами проекта и реальными ограничениями, включая контрактные проверки параметров API; нельзя удалять проверки только ради краткости.
-
-В защите недостаточно сослаться на существующий FR: нужно показать конкретный риск или обязательное требование, ради которого его сложность необходима. Однозначное устранение лишней сложности в рамках согласованного scope — ACCEPTED с синхронной правкой связанных AC, тестов, OQ и Change Plan. Если меняется пользовательское поведение, scope или допустимый риск и ответ не следует из ранее принятого решения — decision_required / ESCALATE. Отсутствие кандидатов обоснуй конкретными требованиями и ограничениями. Эта атака входит в лимит A2 и обязательна независимо от типа фичи.
-#### A3 — Параноидальный безопасник (security & compliance)
-
-1. Где хранятся секреты (токены, ключи) и кто имеет к ним доступ? Есть ли vault/rotation?
-2. Новые endpoints — есть ли rate-limiting и authentication?
-3. Логи операций — не содержат ли PII (email, телефон, ИНН)?
-4. Webhook / incoming API — есть ли валидация подписи (HMAC, JWT)?
-5. Данные в transit — TLS обязателен? А at-rest encryption?
-6. Есть ли аудит действий администратора / привилегированных операций?
-7. Что если злоумышленник подменит payload во входящем вызове?
-
-#### A4 — Капризный пользователь (UX edge cases)
-
-1. Что видит пользователь при пустом состоянии (0 записей, первый вход)?
-2. Сколько кликов / шагов до целевого действия? Можно ли сократить?
-3. На медленном интернете — будет ли индикатор загрузки или интерфейс «зависнет»?
-4. Есть ли undo / отмена для деструктивных действий?
-5. Что если пользователь закроет вкладку посреди многошаговой операции?
-6. Адаптивность: работает ли на мобильном / планшете (если применимо)?
-7. Сообщения об ошибках — понятны ли обычному пользователю, а не разработчику?
-8. Не назван ли основной пользовательский сценарий `fallback` только потому, что он технически сложнее? Если пользователь чаще всего идёт по нему, это должен быть main scenario в PRD.
-
-#### A5 — QA-перфекционист (системные corner cases)
-
-Проверяет, что FR **содержательно** покрывают edge cases, а не просто «галочка стоит» после Step 11 Self-Review. Для каждой применимой категории из Step 1 (§6b) берёт конкретный FR и задаёт вопрос «а что если...».
-
-Добавлять edge case в PRD только если он правдоподобно влияет на согласованную цель или подтверждённый риск. Не превращать гипотетический сценарий без заметного последствия в FR, отдельный статус, retry, защитный слой или дополнительную фазу.
-
-1. **Race condition:** FR описывает создание/обновление записи — а что если два запроса придут одновременно? Есть ли в FR упоминание блокировки, upsert, или optimistic locking? Или FR написан только для «один пользователь, один запрос»?
-2. **Частичный сбой:** FR описывает цепочку действий (создать запись + отправить webhook + обновить кэш) — а что если шаг 2 упал? Система в консистентном состоянии? FR-err описывает именно этот сценарий, или только «при ошибке вернуть 500»?
-3. **Идемпотентность:** FR описывает входящий API — а что если тот же запрос придёт дважды (retry от клиента, дубль от webhook)? Будет дубликат записи или idempotency key?
-4. **Большой объём:** FR описывает список/выборку — а что если записей 10 000? Есть ли pagination в FR? А если фильтр вернёт 0 записей — что происходит?
-5. **Устаревшие данные:** FR использует кэш или читает данные — а что если данные изменились между чтением и действием? TTL кэша определён? Инвалидация описана?
-6. **Таймауты:** FR вызывает внешний сервис — а таймаут указан? Что если внешний сервис отвечает 30 секунд вместо 2? Пользователь/система ждёт или есть circuit breaker?
-7. **Граничные значения данных:** FR принимает входные данные — а что если строка пустая, число = 0, дата в прошлом, спецсимволы в имени, Unicode, emoji? Валидация описана или подразумевается?
-8. **Порядок операций:** FR описывает несколько связанных действий — а что если порядок нарушен (webhook пришёл раньше, чем запись создана; уведомление отправлено до подтверждения)?
-9. **Request path trace (для `integration`, `architecture` с новым доменом/proxy):** возьми конкретный User Story и пройди полный путь запроса от браузера/клиента до ответа: каждый hop (DNS → proxy → сервис → БД), домен, протокол, кто обрабатывает. Для каждого типа ресурса отдельно: HTML-страница, JS/CSS, API-вызов. Есть ли хоп, который Feature не затронула, но должна была — остался на старом домене/сервере?
-10. **Static vs dynamic split (для `integration`, `architecture` с новым доменом):** явно перечисли что отдаётся с нового домена/proxy, а что остаётся на основном сервере. Нет ли ссылок в HTML/JS/CSS которые hardcode'ят старый домен или генерируются Django `{% static %}` без учёта нового routing'а?
-11. **Implicit call contract (если в codebase-analysis.md есть секция `## Implicit Call Contracts`):** для каждого контракта из таблицы — FR описывает ожидаемый **side-effect** явно (какая DB-запись создаётся, какое поле обновляется, какой сигнал срабатывает)? Или только «высокоуровневый» исход, допускающий реализацию без обязательного вызова? Типичные паттерны провала и критерии оценки — см. `rules/implicit-call-contracts.md в каталоге скилла`.
-12. **Symmetry check:** если в фиче есть парные действия, действительно ли они симметричны по payload, auth, response, side-effects, tests и docs? Если асимметрия намеренная — это явно записано в PRD? Если нет — это gap.
-13. **Convergence check:** если локальный статус синхронизируется с внешней системой, описано ли, какая система является source of truth и как достигается автоматическая конвергенция после временного сбоя?
-
-> **Методика:** не задавать абстрактно «а corner cases покрыты?». Взять конкретный FR (например FR-3) и конкретный сценарий (например «два CRM одновременно создают клиента с одним email») — и проверить, есть ли в FR явный ответ.
-
-#### A6 — Архитектор-визуал (диаграммы как инструмент проверки решения)
-
-Применяется для `integration`, `backend` (с внешними зависимостями), `architecture`.  
-Роль: архитектор, который **не может дать техническую оценку PRD без визуализации** — текст FR для него недостаточен.
-
-1. **Sequence diagram отсутствует или неполна:** «Я не вижу sequence diagram. FR-X описывает поток [A→B→C], но я не понимаю: кто инициирует вызов, в каком порядке, что происходит при таймауте шага 2. Без диаграммы я не могу подтвердить, что архитектура корректна.»
-2. **Component diagram не показывает реальные модули:** «Component diagram есть, но участники — абстракции. Покажи реальные сервисы из codebase-analysis.md с протоколами на стрелках. Иначе непонятно, какие модули затрагивает изменение.»
-3. **Error path не визуализирован:** «В sequence diagram показан только happy path. Где ветка с ошибкой? FR-X-err описывает поведение при сбое, но я не вижу, как это выглядит в потоке данных.»
-4. **Field mapping отсутствует:** *(только если ≥5 полей маппируются между системами)* «FR описывает маппинг [N] полей, но я не вижу таблицы маппинга. Без неё непонятно, где трансформация, где прямое копирование, и где могут быть конфликты типов.»
-5. **Синтаксис Mermaid сломан:** «Диаграммы есть, но они не рендерятся — вижу синтаксическую ошибку. Сломанная диаграмма хуже отсутствующей: создаёт иллюзию визуализации, а фактически нечитаема.» Проверить каждую диаграмму:
-   - `sequenceDiagram`: нет HTML-тегов (`<br/>`, `<...>`) в именах участников и подписях стрелок; все `alt/else/end` сбалансированы; подписи однострочные или вынесены в `Note over`
-   - `graph LR/TD`: нет `<br/>` в node labels; спецсимволы (`/`, `(`, `)`, `-`) в label — в кавычках; все `subgraph` закрыты `end`; нет зарезервированных слов без кавычек (`end`, `graph`, `note`, `loop`)
-   - Вердикт при синтаксической ошибке — всегда **ACCEPTED**: агент исправляет через Edit/StrReplace/replace_file_content.
-6. **Markdown rendering сломан вне диаграмм:** «Я вижу текст, который рендерится не так, как задумано — зачёркивание там, где должно быть число, курсив там, где должна быть переменная. PRD теряет читаемость.» Проверить весь текст PRD:
-   - **Одиночные тильды** как «приблизительно»: `~50%`, `~6 дней`, `~0.6 спринта` — если в строке ≥2 одиночных `~`, рендерер может показать зачёркивание. Заменить на `≈`.
-   - **Незакрытые `*` или `_`** внутри слов — могут формировать случайный курсив/жирный.
-   - **Незакрытые обратные кавычки** — весь последующий текст попадает в code span.
-   - Вердикт при нарушении — всегда **ACCEPTED**: агент заменяет через Edit/StrReplace/replace_file_content по конкретному месту.
-
-#### A8 — DBA / Архитектор данных (схема БД и миграции)
-
-Применяется для `backend`, `integration`, `architecture`. Пропускать для `UI-only`.
-Роль: DBA, который читает раздел **Database Changes** и не может одобрить решение, не убедившись в полноте и корректности изменений схемы.
-
-1. **Раздел отсутствует или пустой:** «Database Changes не заполнен. Я не знаю, что именно меняется в схеме. FR-X явно подразумевает новую таблицу/поле — почему её нет в разделе? Без этой информации я не могу оценить ни сложность миграции, ни риск простоя.»
-2. **Не описано изменение схемы:** если утверждённые FR меняют схему, проверить нужную schema migration и порядок её применения. Backfill, zero-downtime/dual-read совместимость и перенос старых строк проверять только если они прямо нужны согласованной цели или ограничению проекта.
-3. **Backfill:** только если он включён в утверждённые FR — проверить метод и порядок массовых операций. Не требовать backfill старых строк только потому, что добавлена новая таблица.
-4. **Триггеры и массовые операции:** если scope включает bulk UPDATE/INSERT — проверить порядок относительно триггеров и constraints.
-5. **Отсутствуют индексы:** если FR задаёт фильтрацию/сортировку большого набора — проверить нужный индекс.
-6. **Риск целостности данных:** если PRD меняет или удаляет связи — проверить поведение FK/ограничений.
-7. **Rollback схемы:** проверять только при конкретном требовании проекта или подтверждённом риске релиза.
-8. **Database Changes противоречит FR:** если FR меняет сохраняемое состояние, а раздел говорит, что изменений БД нет, исправить противоречие.
-9. **Инвариант таблицы не верифицирован:** проверять только если утверждённый FR вводит явный инвариант данных.
-
-> **Методика:** для каждой атаки сверяться с конкретными FR, которые подразумевают изменения данных (создание/обновление/удаление сущностей, новые статусы, новые связи).
-
-#### A9 — Противник техдолга (архитектурные неэффективности из Step 4)
-
-Применяется для `backend`, `architecture` **только если** в `codebase-analysis.md` есть секция `## Architectural Findings` с хотя бы одной записью.
-Роль: старший разработчик, который читал `codebase-analysis.md` и проверяет, что команда не «проглотила» найденные проблемы молча.
-
-1. **Непереиспользованный подходящий код:** если existing mechanism покрывает часть Goal, проверить, что PRD предлагает его использовать или объясняет конкретную несовместимость.
-2. **Лишний техдолг scope:** добавляет ли PRD исправление архитектурной проблемы, которая не мешает согласованной цели? Оставить её вне scope с краткой причиной, если она не создаёт проверенный существенный риск.
-3. **Оставленный дефект на основном пути:** если finding блокирует Goal или создаёт существенный подтверждённый риск, он должен быть решён в PRD либо вынесен как реальный decision_required.
-
-> **Методика:** проверять только findings, которые затрагивают согласованную цель или подтверждённый существенный риск. Для них искать решение в FR, Risk Register или явном scope-решении; не превращать весь найденный техдолг в работу текущего PRD.
-
-> **Вердикты:**
-> - Если finding не влияет на цель и не несёт существенного подтверждённого риска → DEFENDED как out of scope.
-> - Если finding блокирует Goal или создаёт существенный риск, а PRD его не решает → ESCALATE.
-> - Workaround оценивать по фактическому риску основного пути, а не требовать исправления корневой причины вне согласованного scope.
-> - ACCEPTED не используется для этой роли: решение о scope фичи принимает пользователь, не агент.
-
-#### A10 — QA Lead / Test Strategy Reviewer (тесты и документация)
-
-Применяется **всегда**.
-Роль: QA Lead, который читает раздел **Testing & Documentation Strategy** и проверяет полноту test coverage, актуальность документации и наличие тестов для критических путей.
-
-1. **Раздел отсутствует или пустой:** «Testing & Documentation Strategy не заполнен. Я не знаю, какие тесты нужны. FR-X явно подразумевает критический путь — почему нет Unit Tests для неё? Без test strategy я не могу оценить риск регрессии и качество кода.»
-2. **Unit Tests — не покрыт существенный риск:** «FR-X описывает критический путь или явно заданный риск, но Testing Strategy не показывает, как его проверить. Какой минимальный тест закрывает этот риск?» Не требовать фиксированное число тестов.
-3. **Integration Tests не спланированы:** «FR-Y описывает взаимодействие между [компонент A] и [компонент B], но нет Integration Tests в strategy. На интеграции часто всплывают баги, которые Unit Tests не ловят. Где план по integration тестированию?»
-4. **Edge cases не покрыты тестами:** «FR-X описывает обработку [большой объём / пустой входные данные / таймаут], но Testing Strategy не упоминает тесты для этих edge cases. Если не тестировать — это риск регрессии в prod.»
-5. **Документация не актуализирована:** «Фича меняет [API / User Experience / Database schema / Config], но Documentation Updates в strategy не содержит пункта на обновление [API docs / User Guide / Admin Guide / Migration Guide]. Кто будет обновлять docs? Когда?»
-6. **Невозможно онбордить нового разработчика:** «Я новый разработчик и получил эту фичу. Нет docs на то, как развернуть фичу локально, как запустить тесты, как проверить, что всё работает. Это замедляет онбординг на дни. Где runbook / setup guide?»
-7. **Docs drift:** «PRD меняет runtime-контракт, но я не вижу, какой документ станет каноническим после реализации и кто почистит старые противоречащие описания. Это почти гарантированный источник путаницы после релиза.»
-
-> **Методика:** для основного сценария и каждого существенного риска проверить, есть ли подходящий Unit/Integration Test. Для затронутого контракта или системного документа проверить нужную правку документации.
-
-Не требовать отдельный тест на каждый FR или фиксированное количество тестов без основания в проектных правилах. Проверять основные сценарии и отличающиеся риски из согласованных FR.
-
-> **Вердикты:**
-> - Если strategy полна и покрывает все FR → DEFENDED.
-> - Если стратегия есть, но неполна (забыты edge cases, не обновлена docs) → ACCEPTED (агент добавляет недостающие пункты).
-> - Если strategy отсутствует или полностью пустая → ESCALATE (пользователь должен явно спланировать тесты и docs).
-
-#### A7 — Новый член команды (понятность PRD с нуля)
-
-Применяется для `integration`, `architecture`.
-Роль: разработчик, который **впервые читает этот PRD** и пытается понять, что происходит — только по тексту, без контекста команды.
-
-1. **Нет общей картины:** «Я прочитал PRD и не понимаю, как системы связаны. Есть FR с деталями, но нет ни одного визуального обзора. Если бы была диаграмма компонентов — я бы за 30 секунд понял архитектуру, а не читал 20 FR подряд.»
-2. **Поток данных непонятен из текста:** «FR-3 описывает синхронизацию, FR-7 — обработку ошибок, FR-12 — retry. Но я не могу из этих FR собрать цельную картину: что за чем идёт. Sequence diagram решила бы это немедленно.»
-3. **Онбординг нового разработчика:** «Если завтра в команду выйдет джун и получит этот PRD — сколько вопросов у него возникнет? Диаграммы — это не украшение, это экономия времени на онбординг и ревью.»
-
-#### A11 — Deployment Engineer (артефакты и их доставка)
-
-Применяется для `integration`, `architecture`.
-Роль: инженер по деплою, который читает PRD и проверяет, что **каждый артефакт** (HTML, JS/CSS, бинарник, конфиг, секрет) явно приписан к серверу/домену и способу доставки. Не допускает ситуации «появится само».
-
-1. **Артефакт-матрица неполна:** «Я вижу в PRD новый сервер/домен, но не вижу явного списка: что именно на нём живёт, как туда попадает при деплое и кто владелец обновления. Для каждого типа файла/сервиса должен быть ответ: где в prod, как доставляется (docker pull / rsync / git clone), при каком событии обновляется.»
-2. **Статика vs динамика не разграничена:** «PRD вводит новый proxy-домен. Для Web App есть как минимум два типа ресурсов: HTML (рендерится сервером) и статика (JS/CSS/images). Явно ли описано что отдаётся напрямую с proxy-диска, а что проксируется на основной сервер? Без этого разграничения реализация угадывает.»
-3. **Порядок деплоя не зафиксирован:** «Если A зависит от B (proxy нужен до смены setWebhook URL, статика должна быть на диске до открытия Web App) — отражён ли этот порядок явно в Change Plan через `Depends`? Или задачи можно выполнять в произвольном порядке?»
-4. **Rollback per artifact:** «Change Plan содержит rollback для сервиса, но что происходит с каждым артефактом при откате отдельно? Можно ли откатить только статику без отката Go-бинарника? Если нет — это жёсткая связь, которая нигде не зафиксирована.»
-
-> **Вердикты:**
-> - Матрица есть, порядок зафиксирован → DEFENDED.
-> - Разграничение статики/динамики отсутствует или порядок деплоя не через `Depends` → ACCEPTED (агент добавляет таблицу или `Depends` в Change Plan).
-> - Артефакт без явного способа доставки → ESCALATE (пользователь выбирает: rsync / docker volume / git submodule / другое).
+- Read `prd.md` (Goals, FR, User Stories, Non-Goals, OQ, Risks).
+- Read `codebase-analysis.md`.
+- Determine Feature Classification (from Step 1) to select applicable roles.
 
 ---
 
-### 3. Защита — Защитник PRD (Lead)
+### 2. Attack Round for Each Applicable Attacking Role
 
-После генерации всех атак агент «надевает шляпу» Защитника и для **каждой атаки** пытается дать обоснованный ответ:
+The agent sequentially “puts on the hat” of each role and generates **2–4 attacking questions/statements**.
 
-- Ссылается на конкретный FR, Goal, Risk, Non-Goal, OQ из prd.md.
-- Если атака покрыта существующим требованием — цитирует его: «Покрыто: FR-X описывает [поведение].»
-- Если атака нерелевантна для данной фичи — объясняет почему: «Не применимо: фича не работает с PII / не имеет UI / etc.»
-- Если атака валидна, но приоритет низкий — рекомендует OQ или Non-Goal вместо нового FR.
+#### A1 — Hostile Project Manager (processes and dependencies)
+
+Choose applicable questions from this bank, not all of them:
+
+1. Is there a task to obtain access/keys/credentials from an external party?
+2. Who demos/accepts this with the client, and when? Is it in the Change Plan?
+3. Is there a task for a support runbook / documentation?
+4. Who validates data after migration / first launch?
+5. Is a rollback plan accounted for if the feature breaks production?
+6. Are code review and staging tests accounted for in estimates, or treated as “free”?
+7. Is there a task for monitoring / alerts / health check for the new functionality?
+8. Who is responsible for updating API documentation?
+9. Does the work depend on a client action (providing data, confirming a format)?
+10. What happens if this project is frozen for 3 months — is a “preservation” plan needed?
+11. *(for `integration`):* Was the external API documentation analyzed in codebase-analysis.md (§ External Systems)? Are rate limits, sandbox, and SLA covered? Are any gaps recorded as OQs without deadlines?
+12. *(for `integration`):* Is there a task to configure the external service sandbox / test environment? Who requests test credentials?
+13. *(for `integration` with an external party):* If an external team (client, partner) implements part of the feature, is our team's support time during their development included? (answering questions, reviewing PRs, joint tests, bug fixes from their feedback). If not, this is a **systematic underestimation**: the developer will spend the time, but it is not counted.
+14. *(for `integration`, `architecture`):* Is there a data-flow diagram in the PRD? Without it, the Change Plan cannot be prepared — it is unclear which handoffs between systems must be planned.
+15. *(for features with runtime docs):* After implementation, will there be one canonical document, or another layer of contradictory descriptions? Where is this recorded in the PRD and Change Plan?
+16. For each operational task, rollout check, or documentation task: is it needed to achieve the Goal or a verified constraint? Remove process work added only “just in case.”
+
+#### A2 — Skeptical Architect (excess complexity)
+
+1. Were existing modules on the feature's direct path and the nearest shared mechanisms checked — is there code that already covers part of the Goal?
+2. Is there a feature flag or configuration that enables the required functionality without new code?
+3. Could the problem be solved by extending configuration / parameterization instead of adding a module?
+4. Can an existing model, service, flow, or helper be reused? If not, what exactly prevents it?
+5. What if this feature is not built at all — what is the real business loss in numbers?
+6. Does codebase-analysis.md mention modules that cover 80%+ of what is required?
+7. Could a custom implementation be replaced by a SaaS / managed service?
+8. *(for `integration`):* Is the interaction design more complex than needed (auth, protocol, mapping) when the external system supports a simpler option? Check whether a static API key is enough instead of OAuth2 + custom webhook; one-way push instead of two-way sync; or a ready-made mechanism from the external system instead of significant changes on their side. *(Example: “I don't believe this needs such complex authorization and major CRM changes. Look for a simpler solution.”)*
+9. *(for `integration`, `architecture`):* Do the component-diagram participants match real services in codebase-analysis.md? Or are they abstractions like “Backend,” “Frontend,” and “CRM” without concrete modules and protocols?
+10. Were old formats/states, backward compatibility, backfill, or healing included without a direct requirement and connection to the Goal?
+
+#### Required A2 Attack — MVP Over-Engineering
+
+Ask about specific PRD items: **“What is over-engineered or excessive for the MVP?”** Check not only architecture but also FRs, input/output schemas, states and errors, algorithms, defensive checks, experimental blockers, tests, documentation, and Change Plan detail. For each candidate, identify its specific location, why it is required and its source, a simpler option, the requirements it preserves, and the risk of simplification. Account for facts already confirmed by the user and verified project mechanisms; do not ask for repeated confirmation without reason. Check simplification against mandatory project rules and real constraints, including API parameter contract checks; do not remove checks just to make the document shorter.
+
+A defense is insufficient if it merely cites an existing FR: show the specific risk or mandatory requirement that requires the complexity. Removing clearly unnecessary complexity within the agreed scope is ACCEPTED, with synchronized edits to related ACs, tests, OQs, and the Change Plan. If simplification changes user behavior, scope, or acceptable risk and the answer does not follow from a previously accepted decision, return decision_required / ESCALATE. If there are no candidates, justify that with specific requirements and constraints. This attack is part of A2's limit and is required regardless of feature type.
+
+#### A3 — Paranoid Security Reviewer (security & compliance)
+
+1. Where are secrets (tokens, keys) stored, and who can access them? Is there a vault/rotation?
+2. Do new endpoints have rate limiting and authentication?
+3. Do operation logs contain PII (email, phone, tax ID)?
+4. Do webhooks / incoming APIs validate signatures (HMAC, JWT)?
+5. Is TLS required for data in transit? What about at-rest encryption?
+6. Is there an audit trail for administrator / privileged actions?
+7. What if an attacker alters an incoming payload?
+
+#### A4 — Capricious User (UX edge cases)
+
+1. What does the user see in an empty state (0 records, first login)?
+2. How many clicks / steps does the target action take? Can this be reduced?
+3. On a slow connection, is there a loading indicator or does the interface “hang”?
+4. Is there undo / cancellation for destructive actions?
+5. What if the user closes the tab midway through a multi-step operation?
+6. Is it responsive on mobile / tablet (if applicable)?
+7. Are error messages understandable to an ordinary user, not just a developer?
+8. Is the primary user scenario labeled `fallback` only because it is technically more complex? If users take it most often, it must be the main scenario in the PRD.
+
+#### A5 — QA Perfectionist (system corner cases)
+
+Check that FRs **substantively** cover edge cases, not just that a Step 11 Self-Review checkbox is ticked. For every applicable edge-case category from Step 1 (§6b), take a specific FR and ask “what if...?”
+
+Add an edge case to the PRD only if it plausibly affects the agreed goal or a confirmed risk. Do not turn a hypothetical scenario without a noticeable consequence into an FR, a separate status, retry, defensive layer, or extra phase.
+
+1. **Race condition:** FR describes record creation/update — what if two requests arrive at once? Does the FR mention locking, upsert, or optimistic locking, or is it written only for “one user, one request”?
+2. **Partial failure:** FR describes a chain (create record + send webhook + update cache) — what if step 2 fails? Is the system consistent? Does FR-err describe this specific scenario or only “return 500 on error”?
+3. **Idempotency:** FR describes an incoming API — what if the same request arrives twice (client retry, duplicate webhook)? Is a duplicate record created, or is there an idempotency key?
+4. **Large volume:** FR describes a list/query — what if there are 10,000 records? Is pagination in FR? What happens if a filter returns 0 records?
+5. **Stale data:** FR uses a cache or reads data — what if the data changes between read and action? Is cache TTL defined? Is invalidation described?
+6. **Timeouts:** FR calls an external service — is a timeout specified? What if it responds in 30 seconds instead of 2? Does the user/system wait, or is there a circuit breaker?
+7. **Data boundaries:** FR accepts input — what if a string is empty, number is 0, date is in the past, name includes special characters, Unicode, or emoji? Is validation described or merely assumed?
+8. **Operation order:** FR describes several related actions — what if the order is wrong (webhook arrives before the record is created; notification is sent before confirmation)?
+9. **Request path trace (for `integration`, `architecture` with a new domain/proxy):** take a concrete User Story and trace the full request from browser/client to response: each hop (DNS → proxy → service → DB), domain, protocol, and handler. Do this separately for each resource type: HTML page, JS/CSS, API call. Is there a hop unaffected by the Feature that should have changed but remains on the old domain/server?
+10. **Static vs dynamic split (for `integration`, `architecture` with a new domain):** explicitly list what is served from the new domain/proxy and what remains on the main server. Are there HTML/JS/CSS links hardcoding the old domain or generated by Django `{% static %}` without accounting for the new routing?
+11. **Implicit call contract (if codebase-analysis.md has an `## Implicit Call Contracts` section):** for each contract in the table, does the FR explicitly describe the expected **side effect** (which DB record is created, which field is updated, which signal fires)? Or only a high-level outcome that allows implementation without the required call? Typical failure patterns and review criteria: `rules/implicit-call-contracts.md` in the skill directory.
+12. **Symmetry check:** if the feature has paired actions, are they actually symmetric across payload, auth, response, side effects, tests, and docs? If the asymmetry is intentional, is it explicitly recorded in the PRD? If not, this is a gap.
+13. **Convergence check:** if local status is synchronized with an external system, is the source of truth documented, and is automatic convergence after a temporary failure explained?
+
+> **Method:** do not ask abstractly, “are corner cases covered?” Take a concrete FR (for example FR-3) and concrete scenario (for example, “two CRMs create a client with the same email”) and check whether FR contains an explicit answer.
+
+#### A6 — Visual Architect (diagrams as a solution-checking tool)
+
+Applies to `integration`, `backend` (with external dependencies), `architecture`.
+Role: an architect who **cannot assess the PRD technically without visualization** — FR text is not enough.
+
+1. **Sequence diagram missing or incomplete:** “I don't see a sequence diagram. FR-X describes flow [A→B→C], but I don't understand who initiates the call, in what order, or what happens when step 2 times out. Without a diagram, I can't confirm the architecture is correct.”
+2. **Component diagram does not show real modules:** “There is a component diagram, but the participants are abstractions. Show the actual services from codebase-analysis.md and protocols on the arrows. Otherwise it's unclear which modules this change touches.”
+3. **Error path is not visualized:** “The sequence diagram shows only the happy path. Where is the error branch? FR-X-err describes failure behavior, but I can't see it in the data flow.”
+4. **Field mapping is missing:** *(only if ≥5 fields map between systems)* “The FR describes mapping [N] fields, but I don't see a mapping table. Without it, it is unclear where there is transformation, direct copy, or type conflict.”
+5. **Mermaid syntax is broken:** “The diagrams are present but do not render — I see a syntax error. A broken diagram is worse than none: it creates the illusion of visualization but is unreadable.” Check every diagram:
+   - `sequenceDiagram`: no HTML tags (`<br/>`, `<...>`) in participant names or arrow labels; balance every `alt/else/end`; use one-line labels or put long notes in `Note over`.
+   - `graph LR/TD`: no `<br/>` in node labels; quote labels with special characters (`/`, `(`, `)`, `-`); close every `subgraph` with `end`; quote reserved words (`end`, `graph`, `note`, `loop`).
+   - Verdict for syntax errors is always **ACCEPTED**: the agent fixes them using Edit/StrReplace/replace_file_content.
+6. **Markdown rendering is broken outside diagrams:** “I see text rendering differently than intended — strikethrough where there should be a number, italics where there should be a variable. The PRD loses readability.” Check all PRD text:
+   - **Single tildes used as approximation:** `~50%`, `~6 days`, `~0.6 sprint` — if one line has ≥2 single `~`, the renderer may show strikethrough. Replace with `≈`.
+   - **Unclosed `*` or `_`** inside words may cause accidental italics/bold.
+   - **Unclosed backticks** put all following text in a code span.
+   - Verdict for a violation is always **ACCEPTED**: the agent fixes the specific location with Edit/StrReplace/replace_file_content.
+
+#### A8 — DBA / Data Architect (DB schema and migrations)
+
+Applies to `backend`, `integration`, `architecture`. Skip for `UI-only`.
+Role: a DBA reading Database Changes who cannot approve until schema changes are complete and correct.
+
+1. **Section missing or empty:** “Database Changes is not filled in. I don't know what exactly changes in the schema. FR-X clearly implies a new table/field — why isn't it in this section? Without this, I can't assess migration complexity or downtime risk.”
+2. **Schema change not described:** if approved FRs change the schema, check the required schema migration and its application order. Check backfill, zero-downtime/dual-read compatibility, and moving old rows only when directly needed for the agreed goal or project constraint.
+3. **Backfill:** only if it is included in approved FRs, check the method and order of bulk operations. Do not require backfill of old rows just because a new table was added.
+4. **Triggers and bulk operations:** if scope includes bulk UPDATE/INSERT, check order relative to triggers and constraints.
+5. **Indexes missing:** if FR specifies filtering/sorting a large set, check the required index.
+6. **Data integrity risk:** if the PRD changes or removes relationships, check FK/constraint behavior.
+7. **Schema rollback:** check only for a specific project requirement or confirmed release risk.
+8. **Database Changes contradicts FR:** if FR changes stored state but the section says no DB changes, fix the contradiction.
+9. **Table invariant is not verified:** check only if an approved FR introduces an explicit data invariant.
+
+> **Method:** for each attack, check specific FRs that imply data changes (create/update/delete entities, new statuses, new relationships).
+
+#### A9 — Tech Debt Opponent (architectural inefficiencies from Step 4)
+
+Applies to `backend`, `architecture` **only if** codebase-analysis.md has an `## Architectural Findings` section with at least one entry.
+Role: a senior developer who read codebase-analysis.md and checks that the team has not silently “swallowed” the findings.
+
+1. **Suitable existing code not reused:** if an existing mechanism covers part of the Goal, check that the PRD proposes using it or explains the concrete incompatibility.
+2. **Unnecessary tech-debt scope:** does the PRD add an architecture fix that does not block the agreed goal? Keep it out of scope with a brief reason if it creates no material verified risk.
+3. **Defect left on the main path:** if a finding blocks the Goal or creates a material confirmed risk, the PRD must address it or raise it as a genuine decision_required.
+
+> **Method:** check only findings that affect the agreed goal or a material confirmed risk. For those, look for a solution in FR, Risk Register, or an explicit scope decision; do not turn all discovered tech debt into work for this PRD.
+
+#### Verdicts for A9
+
+> - If a finding does not affect the goal and presents no material confirmed risk → DEFENDED as out of scope.
+> - If a finding blocks the Goal or creates material risk and the PRD does not address it → ESCALATE.
+> - Evaluate a workaround based on actual risk to the primary path; do not require root-cause fixes outside the agreed scope.
+> - ACCEPTED is not used for this role: the user, not the agent, decides feature scope.
+
+#### A10 — QA Lead / Test Strategy Reviewer (tests and documentation)
+
+Always applies.
+Role: a QA Lead reading Testing & Documentation Strategy and checking test coverage, documentation freshness, and tests for critical paths.
+
+1. **Section missing or empty:** “Testing & Documentation Strategy is not filled in. I don't know what tests are needed. FR-X clearly implies a critical path — why are there no Unit Tests for it? Without a test strategy I can't assess regression risk or code quality.”
+2. **Unit Tests miss a material risk:** “FR-X describes a critical path or explicit risk, but Testing Strategy doesn't show how to check it. Which minimal test closes this risk?” Do not require a fixed number of tests.
+3. **Integration Tests not planned:** “FR-Y describes interaction between [component A] and [component B], but there are no Integration Tests in the strategy. Integration often reveals bugs that Unit Tests miss. What is the integration test plan?”
+4. **Edge cases lack tests:** “FR-X describes handling [large volume / empty input / timeout], but Testing Strategy does not mention tests for these edge cases. Without tests, this creates production regression risk.”
+5. **Documentation not updated:** “The feature changes [API / User Experience / Database schema / Config], but Documentation Updates has no task to update [API docs / User Guide / Admin Guide / Migration Guide]. Who updates docs, and when?”
+6. **New developer cannot onboard:** “I'm a new developer assigned to this feature. There are no docs for local setup, running tests, or verifying that it works. This could delay onboarding by days. Where is the runbook / setup guide?”
+7. **Docs drift:** “The PRD changes a runtime contract, but I can't see which document becomes canonical after implementation or who will clean up contradictory older descriptions. This is an almost guaranteed source of confusion after release.”
+
+> **Method:** for the main scenario and every material risk, check whether there is an appropriate Unit/Integration Test. For an affected contract or system document, check the required documentation change.
+
+Do not require a separate test for every FR or a fixed test count without support from project rules. Check the main scenarios and distinct risks in the agreed FRs.
+
+> **Verdicts:**
+> - If the strategy is complete and covers all FRs → DEFENDED.
+> - If the strategy exists but is incomplete (edge cases omitted, docs not updated) → ACCEPTED (the agent adds missing items).
+> - If the strategy is missing or completely empty → ESCALATE (the user must explicitly plan tests and docs).
+
+#### A7 — New Team Member (understanding the PRD from scratch)
+
+Applies to `integration`, `architecture`.
+Role: a developer **reading this PRD for the first time** and trying to understand what is happening from the text alone, without team context.
+
+1. **No overall picture:** “I read the PRD and don't understand how the systems connect. FRs have details, but there is no visual overview. A component diagram would let me understand the architecture in 30 seconds instead of reading 20 FRs in a row.”
+2. **Data flow is unclear from text:** “FR-3 describes synchronization, FR-7 error handling, and FR-12 retry. I can't assemble a coherent picture from these FRs: what happens in what order? A sequence diagram would make this clear immediately.”
+3. **New developer onboarding:** “If a junior joined the team tomorrow and received this PRD, how many questions would they have? Diagrams are not decoration; they save onboarding and review time.”
+
+#### A11 — Deployment Engineer (artifacts and delivery)
+
+Applies to `integration`, `architecture`.
+Role: a deployment engineer reading the PRD and checking that **every artifact** (HTML, JS/CSS, binary, config, secret) is explicitly assigned to a server/domain and delivery method. Prevents “it will appear automatically.”
+
+1. **Artifact matrix is incomplete:** “I see a new server/domain in the PRD, but no explicit list of what lives there, how it gets there during deployment, or who owns updates. For each file/service type, specify its production location, delivery method (docker pull / rsync / git clone), and the event that updates it.”
+2. **Static vs dynamic is not separated:** “The PRD introduces a new proxy domain. A Web App has at least two resource types: HTML (rendered by the server) and static files (JS/CSS/images). Does it explicitly say what is served directly from proxy disk and what is proxied to the main server? Without that split, implementation is guesswork.”
+3. **Deployment order is not recorded:** “If A depends on B (proxy is needed before changing setWebhook URL, static files must be on disk before opening Web App), is that order explicit in the Change Plan through `Depends`? Or can tasks run in any order?”
+4. **Rollback per artifact:** “The Change Plan includes service rollback, but what happens to each artifact separately on rollback? Can static files roll back without rolling back the Go binary? If not, this is a hard dependency that is not recorded anywhere.”
+
+> **Verdicts:**
+> - Matrix exists and order is recorded → DEFENDED.
+> - Static/dynamic split is missing or deployment order is not expressed through `Depends` → ACCEPTED (the agent adds a table or `Depends` to the Change Plan).
+> - An artifact has no explicit delivery method → ESCALATE (user chooses: rsync / docker volume / git submodule / other).
 
 ---
 
-### 4. Классификация результатов
+### 3. Defense — PRD Defender (Lead)
 
-Каждую пару «атака — защита» классифицировать:
+After generating all attacks, the agent “puts on the hat” of the Defender and attempts to provide a reasoned answer to **each attack**:
 
-| Вердикт | Значение | Действие |
-|---------|----------|----------|
-| **DEFENDED** | Защитник убедительно ответил со ссылкой на PRD | Нет действий |
-| **ACCEPTED** | Атака валидна, защита слабая, можно исправить автоматически | Агент вносит правку в prd.md (Edit/StrReplace/replace_file_content) |
-| **ESCALATE** | Атака валидна, но нужно решение пользователя | Выводится пользователю с вариантами a/b/c |
+- Cite a specific FR, Goal, Risk, Non-Goal, or OQ from prd.md.
+- If an attack is covered by an existing requirement, cite it: “Covered: FR-X describes [behavior].”
+- If an attack is irrelevant to this feature, explain why: “Not applicable: the feature does not handle PII / has no UI / etc.”
+- If an attack is valid but low priority, recommend an OQ or Non-Goal instead of a new FR.
 
 ---
 
-### 5. Автоматические правки (ACCEPTED)
+### 4. Classify Results
 
-Для вердикта ACCEPTED агент вносит изменения в prd.md:
-- Добавить недостающий FR / FR-err либо упростить или удалить необоснованное требование и синхронизировать связанные разделы.
-- Добавить Risk в Risks & Mitigations.
-- Добавить OQ с владельцем и дедлайном.
-- Добавить Non-Goal (если атака валидна, но out of scope).
-- Выполнить обязательный follow-up внутри текущего scope без формулировок «если хотите, могу ещё проверить ...».
+Classify every “attack — defense” pair:
 
-**Лимит:** не более 5 автоправок за шаг. Если больше — остальные → ESCALATE.
+| Verdict | Meaning | Action |
+|---------|---------|--------|
+| **DEFENDED** | Defender gave a convincing answer with a PRD reference | No action |
+| **ACCEPTED** | Attack is valid, defense is weak, and the issue can be fixed automatically | Agent edits prd.md (Edit/StrReplace/replace_file_content) |
+| **ESCALATE** | Attack is valid, but requires a user decision | Show to the user with options a/b/c |
+
+---
+
+### 5. Automatic Edits (ACCEPTED)
+
+For an ACCEPTED verdict, the agent edits prd.md:
+- Add a missing FR / FR-err, or simplify/remove an unjustified requirement and synchronize related sections.
+- Add a Risk to Risks & Mitigations.
+- Add an OQ with an owner and deadline.
+- Add a Non-Goal if the attack is valid but out of scope.
+- Perform required follow-up within current scope without saying “I can also check this if you want.”
+
+**Limit:** no more than 5 automatic edits per step. If there are more, escalate the rest.
 
 ### 5a. Freeze Refresh / Rewind Rule
 
-Если ACCEPTED-правка или ESCALATE-ответ пользователя меняет хотя бы одно из следующего:
+If an ACCEPTED edit or the user's ESCALATE answer changes any of the following:
 - main scenario;
 - component boundaries;
 - shared task / queue / worker topology;
@@ -307,104 +309,103 @@ Step 12 проверяет PRD по **содержательным** крите�
 - deployment artifact ownership;
 - execution surface coverage;
 
-то шаг **не может** считаться простым "локальным патчем".
+the step **cannot** be treated as a simple “local patch.”
 
-В этом случае subagent обязан вернуть флаг:
-- `freeze_refresh_required` — нужно обновить Step 10 и затем повторить Step 11;
-- `rewind_required` — если найден новый adjacent path / mixed-use surface / execution surface gap, нужно вернуться в Step 5.
-- `decision_required` — если атака выявила реальную развилку scope / boundaries / sibling-feature inclusion, которую нельзя честно закрыть без выбора пользователя.
+In this case, the subagent must return one of these flags:
+- `freeze_refresh_required` — update Step 10 and then repeat Step 11;
+- `rewind_required` — if a new adjacent path / mixed-use surface / execution surface gap was found, return to Step 5;
+- `decision_required` — if an attack exposed a genuine scope / boundary / sibling-feature inclusion fork that cannot be resolved fairly without the user's choice.
 
-При `decision_required` subagent обязан вернуть `questions_for_user`:
+With `decision_required`, the subagent must return `questions_for_user`:
 - `observed`
 - `why_it_matters`
 - `question`
 - `options`
 
-Запрещено тихо выбирать include/exclude для sibling feature того же класса, если это меняет PRD freeze.
-
+Do not silently choose include/exclude for a same-class sibling feature if it changes the PRD freeze.
 ---
 
-### 6. Вывод результата
+### 6. Show the Result
 
 ```
 ## Step 12: Devil's Advocate Review
 
-### Раунды атаки
+### Attack rounds
 
-**A1 — Вредный проджект:**
-- [Атака 1]: [суть] → DEFENDED: [обоснование]
-- [Атака 2]: [суть] → ACCEPTED: добавлен FR-X / Risk-Y
-- [Атака 3]: [суть] → ESCALATE
+**A1 — Hostile Project Manager:**
+- [Attack 1]: [essence] → DEFENDED: [reason]
+- [Attack 2]: [essence] → ACCEPTED: added FR-X / Risk-Y
+- [Attack 3]: [essence] → ESCALATE
 
-**A2 — Скептичный архитектор:**
+**A2 — Skeptical Architect:**
 - ...
 
-**A3 — Параноидальный безопасник:** (если применимо)
+**A3 — Paranoid Security Reviewer:** (if applicable)
 - ...
 
-**A4 — Капризный пользователь:** (если применимо)
+**A4 — Capricious User:** (if applicable)
 - ...
 
-**A5 — QA-перфекционист:**
+**A5 — QA Perfectionist:**
 - ...
 
-**A6 — Архитектор-визуал:** (если применимо)
+**A6 — Visual Architect:** (if applicable)
 - ...
 
-**A7 — Новый член команды:** (если применимо)
+**A7 — New Team Member:** (if applicable)
 - ...
 
-**A8 — DBA / Архитектор данных:** (если применимо)
+**A8 — DBA / Data Architect:** (if applicable)
 - ...
 
-**A9 — Противник техдолга:** (если есть Architectural Findings в codebase-analysis.md)
+**A9 — Tech Debt Opponent:** (if there are Architectural Findings in codebase-analysis.md)
 - ...
 
 **A10 — QA Lead / Test Strategy Reviewer:**
 - ...
 
-### Автоматические правки
-- [Правка 1]: добавлен FR-X — [описание]
-- [Правка 2]: добавлен Risk — [описание]
-(или «Автоправок не потребовалось»)
+### Automatic edits
+- [Edit 1]: added FR-X — [description]
+- [Edit 2]: added Risk — [description]
+(or “No automatic edits were needed”)
 
-### Вопросы, требующие решения (ESCALATE)
-1. [Атака]: [суть]
-   - a) Добавить FR: [формулировка]
-   - b) Добавить в Non-Goals: [формулировка]
-   - c) Добавить OQ: [формулировка, владелец, дедлайн]
+### Questions requiring a decision (ESCALATE)
+1. [Attack]: [essence]
+   - a) Add FR: [wording]
+   - b) Add to Non-Goals: [wording]
+   - c) Add OQ: [wording, owner, deadline]
 
-(или «Все атаки отбиты — PRD прошёл стресс-тест»)
+(or “All attacks were defended — the PRD passed the stress test”)
 ```
 
 ---
 
-### 7. Переход
+### 7. Transition
 
-- Если нет `ESCALATE` → основной flow автоматически идёт в Step 13 (или сразу в Step 14 без `--linear`).
-- Если есть `ESCALATE` → дождаться только содержательных ответов пользователя → внести правки → продолжить дальше без отдельного confirm.
-- Пользователь может ответить «пропустить» → зафиксировать `ESCALATE` как OQ с владельцем и дедлайном → продолжить дальше.
+- If there are no `ESCALATE` items, the main flow proceeds automatically to Step 13 (or directly to Step 14 without `--linear`).
+- If there are `ESCALATE` items, wait only for substantive user answers, apply edits, then continue without separate confirmation.
+- The user may answer “skip” → record the `ESCALATE` as an OQ with an owner and deadline → continue.
 
-Исключения:
-- если результат шага = `freeze_refresh_required` → основной flow обязан обновить Step 10 и повторить Step 11 перед переходом дальше;
-- если результат шага = `rewind_required` → основной flow обязан вернуться в Step 5.
+Exceptions:
+- if the result is `freeze_refresh_required`, the main flow must update Step 10 and repeat Step 11 before proceeding;
+- if the result is `rewind_required`, the main flow must return to Step 5.
 
 ---
 
 ## Guard Rails
 
-- **Поиск в кодовой базе перед ESCALATE:** если атака касается технического факта о модели, поле, статусе, константе или поведении существующего кода — агент **обязан** найти ответ в кодовой базе (Grep/Read по `models/`, `services/`, `migrations/`) или документации (`Doc/`) перед тем, как выставить ESCALATE. Задавать пользователю вопросы о том, что можно проверить самостоятельно — запрещено.
-- Агент НЕ добавляет атаки ради количества. Каждая атака должна быть **специфичной** для данной фичи.
-- Если Feature Classification = `UI-only` — пропустить A3 (безопасник), A6 (визуал), A7 (новичок), A8 (DBA); сократить A1 до 2 вопросов.
-- Если Feature Classification = `architecture` — пропустить A4 (пользователь), усилить A2 (архитектор) и A6 (визуал).
-- Если Feature Classification = `backend` без внешних зависимостей — пропустить A6 и A7.
-- Отсутствие ролевой конкретики = дефект выполнения шага. Формулировки «в целом ок», «похоже покрыто», «вероятно учтено» без ссылки на конкретные FR / артефакты запрещены.
-- **A8:** применяется для `backend`, `integration`, `architecture`. Если раздел Database Changes содержит «No database changes required» — роль проверяет обоснованность этого утверждения (атака 6), затем пропускает остальные пункты при DEFENDED.
-- **A9:** применяется только если в `codebase-analysis.md` существует секция `## Architectural Findings` с хотя бы одной записью. Если секции нет — роль пропускается. Эскалировать только finding, который блокирует Goal или несёт существенный подтверждённый риск; остальные оставить вне scope без вопроса пользователю.
-- **A10:** применяется **всегда**. Если раздел Testing & Documentation Strategy отсутствует → ESCALATE. Если основной сценарий или существенный риск не имеет способа проверки, предложить минимально достаточную проверку. Не добавлять тесты для спекулятивных edge cases и не требовать фиксированное количество.
-- Для применимых фич хотя бы одна атака должна явно проверить каждую из осей: **symmetry**, **convergence**, **docs drift**, **main scenario misclassification**. Если ось неприменима — это нужно кратко зафиксировать в DEFENDED.
-- Максимум атак на роль: 4. Максимум ESCALATE на весь шаг: 5.
-- Банк вопросов — отправная точка; агент адаптирует формулировки под контекст конкретной фичи.
-- **A6 и A7:** если диаграммы уже есть в PRD и корректны — роли отмечают DEFENDED сразу, без лишних атак. Цель ролей — не требовать диаграммы «для галочки», а проверить их **наличие, содержательность и синтаксическую корректность**.
-- **A6, атака 5 (синтаксис Mermaid):** выполняется всегда при наличии Mermaid-блоков, независимо от DEFENDED по атакам 1–4. Синтаксическая ошибка → ACCEPTED (автоправка). Если диаграммы синтаксически чисты → DEFENDED.
-- **A6, атака 6 (Markdown rendering):** выполняется всегда для всего текста PRD, независимо от DEFENDED по атакам 1–5. Проверить весь документ на одиночные тильды `~` перед числами (≥2 в одной строке → потенциальное зачёркивание), незакрытые `*`/`_`, незакрытые кавычки. Нарушение → ACCEPTED (заменить `~` на `≈` через Edit/StrReplace/replace_file_content). Если документ чист → DEFENDED.
+- **Search the codebase before ESCALATE:** if an attack concerns a technical fact about a model, field, status, constant, or existing code behavior, the agent **must** search the codebase (Grep/Read in `models/`, `services/`, `migrations/`) or documentation (`Doc/`) before returning ESCALATE. Asking the user something the agent can check independently is prohibited.
+- Do NOT add attacks just to increase the count. Every attack must be **specific** to this feature.
+- If Feature Classification = `UI-only`, skip A3 (Security), A6 (Visual Architect), A7 (New Team Member), A8 (DBA); reduce A1 to 2 questions.
+- If Feature Classification = `architecture`, skip A4 (User), strengthen A2 (Architect) and A6 (Visual Architect).
+- If Feature Classification = `backend` without external dependencies, skip A6 and A7.
+- Lack of role-specific detail is a step defect. Phrases such as “generally okay,” “seems covered,” or “probably considered” without references to specific FRs/artifacts are prohibited.
+- **A8:** applies to `backend`, `integration`, `architecture`. If Database Changes says “No database changes required,” the role checks whether that statement is justified (attack 6), then skips other points if DEFENDED.
+- **A9:** applies only if codebase-analysis.md contains an `## Architectural Findings` section with at least one entry. If the section is absent, skip the role. Escalate only a finding that blocks the Goal or carries material confirmed risk; keep the rest out of scope without asking the user.
+- **A10:** always applies. If Testing & Documentation Strategy is missing → ESCALATE. If the main scenario or a material risk has no verification method, propose the minimum sufficient check. Do not add tests for speculative edge cases or require a fixed count.
+- For applicable features, at least one attack must explicitly check each of these axes: **symmetry**, **convergence**, **docs drift**, **main scenario misclassification**. If an axis does not apply, briefly record that in DEFENDED.
+- Maximum attacks per role: 4. Maximum ESCALATE items for the whole step: 5.
+- The question bank is a starting point; adapt wording to the feature context.
+- **A6 and A7:** if diagrams are already present and correct, the roles mark DEFENDED immediately without unnecessary attacks. Their goal is not to demand diagrams “for the checkbox,” but to check their **presence, substance, and syntactic correctness**.
+- **A6, attack 5 (Mermaid syntax):** always run when Mermaid blocks are present, regardless of DEFENDED on attacks 1–4. A syntax error → ACCEPTED (automatic fix). If diagrams have clean syntax → DEFENDED.
+- **A6, attack 6 (Markdown rendering):** always run over all PRD text, regardless of DEFENDED on attacks 1–5. Check the entire document for single tildes `~` before numbers (≥2 on one line → possible strikethrough), unclosed `*`/`_`, and unclosed quotes. Violation → ACCEPTED (replace `~` with `≈` using Edit/StrReplace/replace_file_content). If the document is clean → DEFENDED.

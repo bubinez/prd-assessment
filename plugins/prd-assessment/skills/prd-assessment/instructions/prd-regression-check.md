@@ -5,11 +5,11 @@ description: Step 8 of /prd-assessment. Refactoring Regression Check — compare
 
 # PRD Assessment — Step 8: Refactoring Regression Check
 
-При выполнении Step 8 пайплайна `/prd-assessment` — следуй этой инструкции.
+When running Step 8 of the /prd-assessment pipeline, follow this instruction.
 
-## Цель
+## Goal
 
-Не допустить, чтобы новый путь реализовал только "главную идею", но потерял поля, side-effects, сигналы, вызовы, кэш-инвалидацию или старые обязательные побочные действия.
+Prevent the new path from implementing only the “main idea” while losing fields, side effects, signals, calls, cache invalidation, or previously required side effects.
 
 ---
 
@@ -21,51 +21,51 @@ description: Step 8 of /prd-assessment. Refactoring Regression Check — compare
 
 ---
 
-## Когда шаг обязателен
+## When This Step Is Required
 
 - Feature Classification = `architecture`
-- PRD описывает замену старого механизма новым
-- Логика переносится между модулями / процессами / задачами
-- Inline-path заменяется task/service/wrapper path
-- Shared helper / shared task получает новый routing / urgency split
+- The PRD describes replacing an old mechanism with a new one
+- Logic is moved between modules / processes / tasks
+- An inline path is replaced with a task/service/wrapper path
+- A shared helper / shared task gets new routing / urgency split
 
 ---
 
-## Процесс
+## Process
 
-1. Найти old path.
-2. Найти proposed/new path.
-3. Построить diff:
-   - поля;
-   - side-effects;
+1. Find the old path.
+2. Find the proposed/new path.
+3. Build a diff of:
+   - fields;
+   - side effects;
    - callbacks;
    - queue/worker routing;
    - logging / audit;
-   - docs / tests expectations.
-4. Для каждой потери классифицировать:
+   - docs / test expectations.
+4. Classify each loss as:
    - intentional;
    - accidental;
    - unknown.
-5. Все accidental / unknown потери должны стать:
-   - FR;
-   - regression test;
-   - или OQ с владельцем и дедлайном.
+5. Turn every accidental / unknown loss into:
+   - an FR;
+   - a regression test;
+   - or an OQ with an owner and deadline.
 
 ---
 
 ## Output
 
-Сохранить в `codebase-analysis.md` секцию:
+Save this section in `codebase-analysis.md`:
 
 ```markdown
 ## Refactoring Regression Diff
 
-| Surface | Старый путь | Новый путь | Потеря? | Намеренно? | Что нужно добавить |
-|---------|-------------|------------|---------|------------|--------------------|
+| Surface | Old path | New path | Loss? | Intentional? | What must be added |
+|---------|----------|----------|-------|--------------|--------------------|
 ```
 
 ---
 
-## Переход
+## Transition
 
-После завершения Step 8 перейти в Step 9.
+After completing Step 8, proceed to Step 9.

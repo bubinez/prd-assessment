@@ -5,40 +5,41 @@ description: Step 13 of /prd-assessment. Get team from Linear MCP — list_teams
 
 # PRD Assessment — Step 13: Get Team (Linear)
 
-При выполнении Step 13 пайплайна /prd-assessment — следуй этой инструкции.
+When running Step 13 of the /prd-assessment pipeline, follow this instruction.
 
 ## MCP Server
 - **Cursor:** `plugin-linear-linear`
-- **Antigravity:** `linear-mcp-server` (вызовы `mcp_linear-mcp-server_toolname`)
+- **Antigravity:** `linear-mcp-server` (calls `mcp_linear-mcp-server_toolname`)
 
 ---
 
-## Действия
+## Actions
 
 ### 1. Team Selection
-- **If `--team` в команде** — use it.
-- **Else** — вызови инструмент `list_teams` (или аналогичный для твоего MCP-сервера, например `mcp_linear-mcp-server_list_teams`) — аргументы опциональны.
-- Output: «Команды Linear: [имя1], [имя2], … Укажите team name/key (например, Toprent) или «пропустить» для оценки без velocity.» — имена из массива ответов.
+- **If `--team` is in the command** — use it.
+- **Otherwise** — call the `list_teams` tool (or its equivalent on your MCP server, such as `mcp_linear-mcp-server_list_teams`); arguments are optional.
+- Output: “Linear teams: [name1], [name2], … Specify a team name/key (for example, Toprent) or ‘skip’ to estimate without velocity.” Use names from the returned array.
 
-### 2. After User Picks Team
-- **get_team** (для teamId): `get_team` (или `mcp_linear-mcp-server_get_team`) с аргументами `{query: "Team key"}` — получить id (UUID) команды.
-- **list_users**: `list_users` (или `mcp_linear-mcp-server_list_users`) с аргументами `{team: "Team key"}` — Responsible для Change Plan. Параметр `team`: name или ID.
-- **list_cycles**: `list_cycles` (или `mcp_linear-mcp-server_list_cycles`) с аргументами `{teamId: "<uuid>"}` — **teamId обязателен** (UUID из get_team). Velocity: completedScopeHistory, scopeHistory.
+### 2. After the User Picks a Team
+- **get_team** (for teamId): call `get_team` (or `mcp_linear-mcp-server_get_team`) with arguments `{query: "Team key"}` to get the team ID (UUID).
+- **list_users**: call `list_users` (or `mcp_linear-mcp-server_list_users`) with arguments `{team: "Team key"}` for Change Plan Responsible. The `team` parameter accepts a name or ID.
+- **list_cycles**: call `list_cycles` (or `mcp_linear-mcp-server_list_cycles`) with arguments `{teamId: "<uuid>"}`; **teamId is required** (UUID from get_team). Velocity: completedScopeHistory, scopeHistory.
 
 ### 3. Optional Tools
 - `get_team` — team details
 - `list_issues` — per-assignee velocity (optional)
-- `list_issue_statuses` — resolve "Done" state type
+- `list_issue_statuses` — resolve the “Done” state type
 
 ### 4. Output
-- Team members (displayName) → для Responsible
-- Velocity baseline (points/cycle) → для калибровки оценок
+- Team members (`displayName`) → Responsible
+- Velocity baseline (points/cycle) → calibrate estimates
 
 ### 5. Degraded
-- **Linear MCP fails / not connected** → proceed без team/velocity.
-- Estimate = expert only; Responsible = «TBD».
+- **Linear MCP fails / is not connected** → proceed without team/velocity.
+- Estimate = expert only; Responsible = “TBD”.
 
 ---
 
-## Перед вызовом MCP
-Проверь схему инструмента (если mcps folder доступен) для корректных аргументов.
+## Before Calling MCP
+
+Check the tool schema (if the mcps folder is available) to use valid arguments.

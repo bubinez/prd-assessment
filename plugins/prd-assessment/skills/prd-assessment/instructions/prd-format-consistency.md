@@ -5,41 +5,41 @@ description: Step 7 of /prd-assessment. Format Consistency — compare producer 
 
 # PRD Assessment — Step 7: Format Consistency
 
-При выполнении Step 7 пайплайна `/prd-assessment` — следуй этой инструкции.
+When running Step 7 of the /prd-assessment pipeline, follow this instruction.
 
-## Цель
+## Goal
 
-Поймать format drift между несколькими producer-ами одного интерфейса и закрепить единый контракт до финализации PRD.
+Catch format drift between multiple producers of one interface and establish a unified contract before finalizing the PRD.
 
 ---
 
 ## Input
 
-- `codebase-analysis.md` после Step 5/6
+- `codebase-analysis.md` after Step 5/6
 - `Execution Surface Matrix`
 - `Integration Points — Completeness`
 
 ---
 
-## Процесс
+## Process
 
-Для каждого interface с multiple producers или shared consumer:
+For each interface with multiple producers or a shared consumer:
 
-1. Прочитать serialization-код каждого producer-а.
-2. Выписать поля, типы, required/optional.
-3. Сравнить с consumer expectation.
-4. Проверить:
-   - отсутствующие mandatory fields;
+1. Read each producer's serialization code.
+2. List fields, types, and whether each is required/optional.
+3. Compare them with consumer expectations.
+4. Check for:
+   - missing mandatory fields;
    - producer-specific optional fields;
    - silent drops;
-   - несовместимые naming/typing conventions.
-5. Зафиксировать единый mandatory contract и parser-specific extensions.
+   - incompatible naming/typing conventions.
+5. Record a unified mandatory contract and parser-specific extensions.
 
 ---
 
 ## Output
 
-Сохранить в `codebase-analysis.md` секцию:
+Save this section in `codebase-analysis.md`:
 
 ```markdown
 ## Format Contracts
@@ -48,12 +48,12 @@ description: Step 7 of /prd-assessment. Format Consistency — compare producer 
 |-----------|----------|------------------|-----------------|---------------------|------|
 ```
 
-Если есть расхождения:
-- обновить FR;
-- добавить тестовые требования на формат каждого producer-а.
+If there are discrepancies:
+- update FR;
+- add test requirements for each producer's format.
 
 ---
 
-## Переход
+## Transition
 
-После завершения Step 7 перейти в Step 8.
+After completing Step 7, proceed to Step 8.

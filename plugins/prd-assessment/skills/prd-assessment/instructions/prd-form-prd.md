@@ -1,203 +1,209 @@
 ---
 name: prd-form-prd
-description: Step 2 of /prd-assessment. Form Business PRD — assemble content per structure, create/edit prd.md (StrReplace), single file. Use when executing Step 2 of prd-assessment workflow.
+description: Step 2 of /prd-assessment. Form Business PRD — assemble content according to structure and create/edit prd.md in place. Use when executing Step 2 of the prd-assessment workflow.
 ---
 
 # PRD Assessment — Step 2: Form Business PRD
 
-При выполнении Step 2 пайплайна /prd-assessment — следуй этой инструкции.
+When running Step 2 of the /prd-assessment pipeline, follow this instruction.
 
 ## Input
-Ответы пользователя из Step 1.
+
+User answers from Step 1.
 
 ---
 
-## Действия
+## Actions
 
-### 1. Создать папку
-- Путь: каталог из `.agent/config.json` → `documentation.paths.prdAssessment` (если настройка отсутствует, используй принятую в проекте папку документации или `docs/`) + `<feature-slug>/`, где feature-slug — латиница, дефисы.
-- Извлеки feature slug из описания (латиница, дефисы).
-- **Duplicate Guard:** проверь, не существует ли уже папка `docs/<feature-slug>/` для этой фичи. Если найдена — **не создавать вторую папку**; сообщи пользователю и продолжи работу в существующей папке.
-- Создай папку `docs/<feature-slug>/`, если не существует.
+### 1. Create the Directory
+
+- Path: the directory from `.agent/config.json` → `documentation.paths.prdAssessment`; if not configured, use the project's established documentation directory or `docs/`. Append `<feature-slug>/`, where the feature slug uses Latin letters and hyphens.
+- Extract the feature slug from the description (Latin letters, hyphens).
+- **Duplicate Guard:** check whether `docs/<feature-slug>/` already exists for this feature. If it does, **do not create a second directory**; tell the user and continue in the existing directory.
+- Create `docs/<feature-slug>/` if it does not exist.
 
 ### 2. PRD Structure (§6 cursor-prd-rules)
 
-Единый файл `prd.md`. Содержит:
+Use one file, `prd.md`. It contains:
 
 1. **Introduction/Overview** — feature, problem, goal
 2. **Goals** — specific, measurable objectives
 3. **User Stories** — narratives (As a … I want … so that …)
-4. **Functional Requirements** — numbered, explicit; технические решения из Step 9 вписываются сюда «по месту»
-   - Если FR больше 7, они **обязательно** группируются по смысловым блокам.
-   - Допустимые типы блоков: `Core Flow`, `State & Contracts`, `Integrations`, `UI/UX`, `Security`, `Observability`, `Migration / Compatibility`.
-   - Внутри блока FR остаются пронумерованными глобально (`FR-1`, `FR-2`, ...), но перед ними должен быть подзаголовок блока.
-   - FR должны описывать **поведение и контракт**, а не длинные архитектурные объяснения.
-5. **Acceptance Criteria** — *обязательный раздел*; критерии приёмки, привязанные к FR-группам или ключевым сценариям.
-   - Для каждого логического блока FR должен быть хотя бы один критерий приёмки.
-   - Формат: нумерованный `AC-N` с явной проверяемой формулировкой.
-6. **Architecture & Contracts** — *обязательный единый архитектурный блок*.
-   - В этом разделе концентрируется вся архитектурная narrative-часть: boundaries, runtime flow, source of truth, contracts, ownership, convergence, execution surface, canonical docs.
-   - Архитектурные объяснения не должны быть размазаны по `Technical Considerations`, `Database Changes`, `Testing`, `Open Questions`.
-   - Другие разделы могут ссылаться на этот блок, но не должны дублировать его narrative.
+4. **Functional Requirements** — numbered, explicit; put technical decisions from Step 9 here in place
+   - If there are more than 7 FRs, **group them by topic**.
+   - Allowed block types: `Core Flow`, `State & Contracts`, `Integrations`, `UI/UX`, `Security`, `Observability`, `Migration / Compatibility`.
+   - Keep FR numbering global inside blocks (`FR-1`, `FR-2`, ...), with a block subheading before each group.
+   - FRs must describe **behavior and contracts**, not long architecture explanations.
+5. **Acceptance Criteria** — *required section*; criteria linked to FR groups or key scenarios.
+   - Include at least one acceptance criterion for each logical FR block.
+   - Format: numbered `AC-N` with an explicitly testable statement.
+6. **Architecture & Contracts** — *required unified architecture block*.
+   - Concentrate all architecture narrative here: boundaries, runtime flow, source of truth, contracts, ownership, convergence, execution surface, canonical docs.
+   - Do not scatter architecture explanations across Technical Considerations, Database Changes, Testing, and Open Questions.
+   - Other sections may refer to this block but must not duplicate its narrative.
 7. **Design Considerations** — mockups, UI/UX (optional)
-7a. **Diagrams** — архитектурные/потоковые диаграммы (см. §3d ниже)
-8. **Technical Considerations** — *опционально*; только кросс-платформенные решения без привязки к FR и без дублирования архитектурного блока (1–3 строки max). Если все решения влезли в FR и `Architecture & Contracts` — раздел не создавать или оставить пустым.
-8a. **Database Changes** — *обязательный раздел*; описывает все изменения схемы БД: новые таблицы/колонки, удаляемые поля, изменения индексов, миграции. Если фича не затрагивает БД — явно указать «No database changes required». Финально заполняется в Step 10 на основании анализа Step 4 и решений Step 9. В Step 2 — оставить placeholder.
-    Для задач с **backfill или data migration** — обязательно указать:
-    - ожидаемый объём строк (порядок величины);
-    - метод: `INSERT INTO ... SELECT` / `UPDATE ... FROM` на стороне БД (предпочтительно при >50k строк) vs Python ORM итерация (допустимо при <50k строк);
-    - порядок операций: массовые UPDATE/INSERT должны идти **до** создания триггеров, CHECK constraints и FK — иначе каждая изменяемая строка вызывает триггер, что на 1M+ строк умножает время миграции на порядок.
-9. **Testing & Documentation Strategy** — *обязательный раздел*; strategy, verification matrix, docs updates
+7a. **Diagrams** — architecture/flow diagrams (see §3d below)
+8. **Technical Considerations** — *optional*; only cross-platform decisions unrelated to an FR and not duplicating the architecture block (max 1–3 lines). If all decisions fit in FR and `Architecture & Contracts`, do not create the section or leave it empty.
+8a. **Database Changes** — *required section*; describes all DB schema changes: new tables/columns, deleted fields, index changes, migrations. If the feature does not affect the database, state that explicitly in the selected assessment language. Fill this finally in Step 10 based on Step 4 analysis and Step 9 decisions. In Step 2, leave a placeholder.
+    For tasks with **backfill or data migration**, specify:
+    - expected row volume (order of magnitude);
+    - method: database-side `INSERT INTO ... SELECT` / `UPDATE ... FROM` (preferred for >50k rows) vs Python ORM iteration (allowed for <50k rows);
+    - operation order: bulk UPDATE/INSERT must run **before** creating triggers, CHECK constraints, and FKs — otherwise each changed row invokes a trigger, multiplying migration time by an order of magnitude at 1M+ rows.
+9. **Testing & Documentation Strategy** — *required section*; strategy, verification matrix, docs updates
 10. **Success Metrics** — how to measure success
 11. **Open Questions** — remaining unknowns
-12. **Change Plan** — placeholder; заполнится в Step 14
+12. **Change Plan** — placeholder; filled in Step 14
 
-**Target audience:** Junior developer. Unambiguous, minimal jargon.
+**Target audience:** junior developer. Unambiguous, minimal jargon.
 
-### 3. Edit-in-Place
-- **Create:** Write при первом создании файла `prd.md`.
-- **Update:** StrReplace для последующих правок.
-- **Запрещено:** draft-prd.md, prd-v2.md, prd-final.md, копии. Все рабочие файлы складываются в папку `<assessment-dir>/<feature-slug>/` с понятным названием, отражающим содержимое. Основные имена: `prd.md`, `codebase-analysis.md`, `<feature-slug>-plan.md`, `<feature-slug>-tasks.md`.
+### 3. Edit in Place
 
-### 3a. Guard Rails — Язык (Russian Language)
+- **Create:** use Write when creating `prd.md` for the first time.
+- **Update:** use StrReplace for later edits.
+- **Prohibited:** `draft-prd.md`, `prd-v2.md`, `prd-final.md`, copies. Store working files in `<assessment-dir>/<feature-slug>/` with clear names reflecting their contents. Main names: `prd.md`, `codebase-analysis.md`, `<feature-slug>-plan.md`, `<feature-slug>-tasks.md`.
 
-Весь PRD **обязательно на русском языке**. Исключения — только для технических терминов без аналога (JSON, REST API, OAuth2, имена переменных).
+### 3a. Guard Rails — Language
 
-**Проверка перед записью:**
-- ☐ Заголовки всех разделов на русском
-- ☐ Все Goals, FR, User Stories, Non-Goals — на русском
-- ☐ Описания в таблицах и диаграммах — на русском
+Write the entire PRD **in the selected assessment language**. Exceptions are technical terms with no equivalent, JSON, REST API, OAuth2, and variable names.
 
-Если обнаружен текст на английском (≥ одна фраза) — переписать на русский.
+**Check before writing:**
+- ☐ All section headings use the selected language
+- ☐ All Goals, FR, User Stories, and Non-Goals use the selected language
+- ☐ Table and diagram descriptions use the selected language
 
-> Полный чеклист языка — в Step 11: `prd-self-review.md §7f`.
+If any text is in another natural language, translate it to the selected language.
 
-### 3b. Guard Rails — Артефакты процесса
+> Full language checklist: Step 11, `prd-self-review.md §7f`.
 
-Перед записью любого текста в prd.md убедиться, что в него **не попадают** следы внутреннего процесса:
+### 3b. Guard Rails — Process Artifacts
 
-- Ответы на MBQ-вопросы (формат `MBQ-N ответ: X`) — в PRД попадает только итоговый вывод
-- Ссылки на шаги пайплайна в заголовках: `(из Business Clarification)`, `(из Step 5)` — убрать скобочную часть
-- Упоминания закрытых OQ по номеру: `OQ-1 и OQ-3 закрыты` — не писать в PRД
-- Ход рассуждений: `ниже — анализ`, `решение о переиспользовании` — писать только вывод
-- Варианты a/b/c из диалога Step 1/5 — писать только выбранное решение
-- `[PLACEHOLDER]`, `[TBD]`, Completeness-метки — не оставлять в файле
-- **«Приложение:» / «Note:» / «Примечание:»** с отсылкой на будущий шаг («будет определено в Step 5», «определяется в codebase-analysis») — **ЗАПРЕЩЕНО**. Если решение ещё неизвестно — оформить явным OQ с владельцем и дедлайном, либо вписать решение сразу по месту.
-- **Формулировки вида «На основе анализа ... приняты следующие решения»** — не писать; решения вписывать прямо в FR или TC без вводных фраз.
-- **OQ с пометкой «опционально»** или «детали для Step 9» — не допускаются; либо решить явно, либо удалить.
-- **Неподтверждённый baseline как факт** — запрещён. Если текущее поведение кода/документации ещё не подтверждено Step 4, нельзя писать его как уже существующий факт; использовать формулировку целевого состояния (`целевое поведение реализации`, `после реализации`) или оставить нейтральное описание проблемы.
+Before writing any text to `prd.md`, ensure that it contains no traces of the internal process:
 
-> Полный список паттернов и действий — в Step 11: `prd-self-review.md §7d`.
+- MBQ answers (format `MBQ-N answer: X`) — include only the final conclusion in the PRD.
+- Pipeline step references in headings, such as “(from Business Clarification)” or “(from Step 5)” — remove the parenthetical text.
+- References by number to closed OQs, such as “OQ-1 and OQ-3 are closed” — do not include them in the PRD.
+- Reasoning process such as “analysis below” or “reuse decision” — include only the conclusion.
+- a/b/c options from the Step 1/5 dialogue — include only the selected decision.
+- Do not leave `[PLACEHOLDER]`, `[TBD]`, or Completeness markers in the file.
+- **Appendix / Note / Notes** that point to a future step (“will be determined in Step 5,” “defined in codebase-analysis”) are **PROHIBITED**. If a decision is still unknown, record an explicit OQ with an owner and deadline, or put the decision in place immediately.
+- Do not write phrases such as “Based on the analysis, the following decisions were made”; put decisions directly in FR or TC without introductory wording.
+- OQs marked “optional” or “details for Step 9” are prohibited; either make a clear decision or remove them.
+- **Unconfirmed baseline stated as fact** is prohibited. If current code/documentation behavior has not been confirmed in Step 4, do not state it as an existing fact; describe the target state (“target behavior after implementation”) or state the problem neutrally.
+
+> Full list of patterns and actions: Step 11, `prd-self-review.md §7d`.
 
 ### 3c. Guard Rails — Goals
 
-Перед записью Goals в prd.md проверь каждый Goal по чеклисту:
+Before writing Goals to `prd.md`, check each Goal:
 
-- ☐ Goal описывает **измеримое состояние системы** (не процесс, не результат переговоров, не результат оценки)
-- ☐ Метрика содержит **число** (%, мс, кол-во, коэффициент)
-- ☐ Запрещённые формулировки в тексте Goal: «дать ответ», «принять решение», «оценить», «согласовать», «подготовить КП»
+- ☐ The Goal describes a **measurable system state** (not a process, negotiation outcome, or estimate result).
+- ☐ The metric contains a **number** (%, ms, count, coefficient).
+- ☐ Prohibited wording in a Goal includes: “provide an answer,” “make a decision,” “estimate,” “approve,” “prepare a proposal.”
 
-Если Goal нарушает любой пункт — переформулировать или удалить.
+If a Goal violates any item, rewrite or remove it.
 
 ---
 
 ### 3ca. Guard Rails — FR Grouping / Acceptance / Architecture Block
 
-Перед записью структуры PRD проверить:
+Before writing the PRD structure, check:
 
-- ☐ Если FR > 7, раздел `Functional Requirements` разбит на логические блоки с подзаголовками
-- ☐ Раздел `Acceptance Criteria` существует и покрывает все ключевые FR-блоки
-- ☐ Раздел `Architecture & Contracts` существует как единый блок
-- ☐ Архитектурные объяснения не размазаны narrative-текстом по нескольким дальним разделам без central section
+- ☐ If there are more than 7 FRs, `Functional Requirements` is split into logical blocks with subheadings.
+- ☐ The `Acceptance Criteria` section exists and covers every key FR block.
+- ☐ `Architecture & Contracts` exists as a unified block.
+- ☐ Architecture explanations are not scattered as narrative text across distant sections without a central section.
 
-Правила:
-- `Functional Requirements` — это требования и контракты, а не длинное архитектурное эссе.
-- `Acceptance Criteria` должны быть проверяемыми и привязанными к FR или ключевым сценариям.
-- `Architecture & Contracts` должен быть главным местом для описания boundaries, runtime flow, source of truth, handoff-ов, ownership и docs topology.
-- `Technical Considerations` и `Database Changes` не должны повторно объяснять архитектуру целыми абзацами; только специфичные решения своего слоя.
+Rules:
+- `Functional Requirements` contains requirements and contracts, not a long architecture essay.
+- `Acceptance Criteria` must be testable and linked to FRs or key scenarios.
+- `Architecture & Contracts` is the primary place to describe boundaries, runtime flow, source of truth, handoffs, ownership, and docs topology.
+- `Technical Considerations` and `Database Changes` must not repeat architecture in full paragraphs; include only decisions specific to their layer.
 
-Если структура нарушена — исправить ещё на Step 2, не откладывая до Step 11.
+If the structure is wrong, fix it in Step 2 instead of postponing it until Step 11.
 
 ---
 
-### 3d. Guard Rails — Diagrams — правила генерации
+### 3d. Guard Rails — Diagrams — Generation Rules
 
-Секция `## Diagrams` создаётся **всегда** для `integration` и `architecture`; для `backend` — если есть внешние зависимости или нетривиальный поток данных; для `UI-only` — не создавать.
+Create `## Diagrams` **always** for `integration` and `architecture`; for `backend`, when there are external dependencies or a nontrivial data flow; for `UI-only`, do not create it.
 
-Все диаграммы — **Mermaid** (```mermaid ... ```). Вставляются прямо в `prd.md` в секции `## Diagrams`.
+Use **Mermaid** for all diagrams (```mermaid ... ```). Put them directly in `prd.md` under `## Diagrams`.
 
-#### Обязательный набор по типу фичи
+#### Required Set by Feature Type
 
-| Feature Type | Диаграмма | Формат |
-|---|---|---|
-| integration | **Data Flow (sequence)** — кто инициирует, порядок вызовов, retry/fallback | sequenceDiagram |
-| integration | **Component Overview** — границы сервисов, очереди, направления зависимостей | graph LR |
-| integration | **Field Mapping** — маппинг полей между системами (если ≥5 полей) | таблица Markdown |
-| backend | **Data Flow** — поток данных через сервис, где есть внешние вызовы | sequenceDiagram |
-| architecture | **Component Overview** — новые компоненты, зависимости, границы | graph LR |
-| architecture | **Deployment/Infrastructure** — если меняется инфра | graph TD |
+| Feature Type | Diagram | Format |
+|--------------|---------|--------|
+| integration | **Data Flow (sequence)** — initiator, call order, retry/fallback | sequenceDiagram |
+| integration | **Component Overview** — service boundaries, queues, dependency directions | graph LR |
+| integration | **Field Mapping** — field mapping between systems (if ≥5 fields) | Markdown table |
+| backend | **Data Flow** — data through the service where external calls exist | sequenceDiagram |
+| architecture | **Component Overview** — new components, dependencies, boundaries | graph LR |
+| architecture | **Deployment/Infrastructure** — if infrastructure changes | graph TD |
 
-#### Guard Rails для диаграмм
+#### Diagram Guard Rails
 
-- Диаграмма должна покрывать **happy path + основной error path** (не только успешный сценарий).
-- Участники sequence diagram — реальные компоненты из `codebase-analysis.md`, а не абстракции.
-- В `graph LR/TD` — стрелки подписаны (протокол/событие), не просто `A --> B`.
-- Field Mapping таблица: три колонки — `Source Field`, `Target Field`, `Transform` (пустая если нет трансформации).
-- Если диаграмму невозможно построить из-за неизвестных данных — создать OQ: «Диаграмма X требует уточнения [чего]. Владелец: [роль]. Дедлайн: [дата/milestone].»
+- The diagram must cover the **happy path + primary error path** (not only the successful scenario).
+- Sequence-diagram participants must be real components from `codebase-analysis.md`, not abstractions.
+- In `graph LR/TD`, label arrows (protocol/event), not just `A --> B`.
+- Field Mapping table: three columns — `Source Field`, `Target Field`, `Transform` (empty if there is no transformation).
+- If unknown data prevents a diagram, create an OQ: “Diagram X needs clarification of [what]. Owner: [role]. Deadline: [date/milestone].”
 
-#### Placeholder при нехватке данных
+#### Placeholder When Data Is Missing
 
-Если данных для диаграммы недостаточно (Step 4 ещё не завершён или нет ответов из Step 5) — создать секцию с комментарием:
+If there is not enough data for a diagram (Step 4 is not complete yet or Step 5 answers are missing), create the section with a comment:
 
 ```markdown
 ## Diagrams
 
-> ⚠️ Диаграммы будут добавлены в Step 10 после получения технических решений.
+> ⚠️ Diagrams will be added in Step 10 after technical decisions are available.
 ```
 
-Агент возвращается к диаграммам в **Step 10** и заменяет placeholder готовыми диаграммами через StrReplace.
+Return to diagrams in **Step 10** and replace the placeholder with finished diagrams using StrReplace.
 
 ---
 
 ### 3c. Guard Rails — Functional Requirements
 
-Перед записью каждого FR в prd.md проверь:
+Before writing each FR to `prd.md`, check:
 
-- ☐ Нет слова **«или»** при описании идентификаторов, полей, форматов — выбери один вариант явно
-- ☐ Нет слов **«разумный»**, **«подходящий»**, **«настраиваемый»** без указания диапазона значений или дефолта
-- ☐ Каждый FR, описывающий внешний вызов (API, webhook, интеграция), имеет **пару** с поведением при ошибке: `FR-X-err` или явный текст «при ошибке — ...»
-- ☐ Формулировка однозначна для junior developer — нет двусмысленных слов
+- ☐ Do not use the word “or” to describe identifiers, fields, or formats — choose one option explicitly.
+- ☐ Do not use “reasonable,” “appropriate,” or “configurable” without a value range or default.
+- ☐ Every FR describing an external call (API, webhook, integration) has a **paired** error behavior: `FR-X-err` or explicit wording “on error — ...”.
+- ☐ Wording is unambiguous for a junior developer.
 
-Если FR нарушает любой пункт — уточнить перед записью.
+If an FR violates any item, clarify it before writing.
 
 ---
 
 ### 4. Completeness
-Покажи Completeness block:
+
+Show a Completeness block:
 - Dimension: PRD draft
 - 50% — Goals, Scope
 - 75% — + User Stories, AC
 - 100% — + Non-Goals, Success Metrics
 
-### 5. User Stories — обязательные сценарии
+### 5. User Stories — Required Scenarios
 
-При формировании User Stories убедиться, что среди них есть:
-- Минимум **один negative story**: «Как оператор, если операция не выполнена — я хочу видеть понятное сообщение об ошибке»
-- Для интеграционных фич: story про **повторную попытку** или ручной fallback
+When forming User Stories, make sure they include:
+- At least **one negative story**: “As an operator, if an operation does not complete, I want to see a clear error message.”
+- For integration features: a story about **retry** or manual fallback.
 
 ### 6. Transition Prompt
-«Готов формировать финальный PRD? Напишите «да» или «готово» для перехода к Step 3 (путь проекта), либо уточните ответы.»
 
-Перед переходом показать мини-чеклист пользователю:
-- ☐ Все Goals — про поведение системы (не про переговоры)
-- ☐ Все FR — без «или» и «разумный» без диапазона
-- ☐ Есть минимум один negative User Story
+Ask: “Ready to form the final PRD? Say ‘yes’ or ‘ready’ to move to Step 3 (project path), or clarify your answers.”
+
+Before transition, show the user a mini-checklist:
+- ☐ All Goals describe system behavior (not negotiations)
+- ☐ All FRs avoid “or” and “reasonable” without a range
+- ☐ There is at least one negative User Story
 
 ---
 
 ## Intellectual Opponent
 
-Проверяй противоречия между ответами. При неясности — уточни в transition prompt.
+Check for contradictions between answers. If something is unclear, ask in the transition prompt.
 
-## Соразмерность MVP
-Для каждого добавляемого FR, состояния, алгоритма и критерия приёмки установи связь с пользовательской целью, подтверждённым контрактом или существенным риском. Не превращай предположение в обязательное поведение: выбери простое решение в согласованном scope, переиспользуй существующие механизмы, не усложняй ответ метаданными или состояниями без конкретной пользы. Не удаляй обязательные по проектным правилам требования.
+## Proportional MVP
+
+For each added FR, state, algorithm, and acceptance criterion, establish a connection to a user goal, confirmed contract, or material risk. Do not turn an assumption into mandatory behavior: choose a simple solution within the agreed scope, reuse existing mechanisms, and do not complicate the response with metadata or states without concrete value. Do not remove requirements that project rules make mandatory.
