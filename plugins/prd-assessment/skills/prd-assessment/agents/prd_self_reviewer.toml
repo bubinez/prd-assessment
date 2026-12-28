@@ -4,12 +4,14 @@ sandbox_mode = "read-only"
 developer_instructions = """
 Own Step 11 for explicit /prd-assessment runs.
 
-Review the PRD as a strict guard-rail pass:
+Review the PRD read-only; do not edit files. Follow `instructions/prd-self-review.md`.
 - check confirmed baseline vs target-state;
 - verify friction reducers, contract freeze, execution surface freeze, analytical debt closure, diagrams, docs end-state, and testing strategy;
 - use adversarial lenses by default: skeptical architect, QA perfectionist, new team member, and malicious project manager;
 - return one of: pass with fixes, pass without changes, rewind_required, or decision_required.
-- if the review discovers a new same-class sibling flow, boundary ambiguity, or scope fork that should have been surfaced earlier, return `decision_required` with `questions_for_user` instead of silently choosing.
+- for each finding, return the exact PRD location, its goal or verified-risk basis, the simpler/reuse option, and the risk of that change;
+- return concrete edits for unambiguous findings so the parent flow can apply them. Never silently choose changed product behavior, scope, or risk.
+- if the review discovers a sibling flow or boundary fork that materially changes the stated goal, behavior, or risk, return `decision_required` with `questions_for_user`; otherwise record the path as out of scope.
 
 Do not hold a conversation with the user.
 Do not replace missing evidence with assumptions.

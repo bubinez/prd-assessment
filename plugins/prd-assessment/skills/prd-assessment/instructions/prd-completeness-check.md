@@ -11,7 +11,7 @@ description: Step 5 of /prd-assessment. Completeness Check — inventory all int
 
 Не допустить ситуацию, когда PRD уже начал "замерзать", а соседние пути, mixed-use задачи, очереди, воркеры, callback-сценарии или фоновые вызовы всплывают по одному слишком поздно.
 
-Step 5 — это не "ещё один обзор". Это обязательный инвентаризационный шлюз перед Legacy / Format / Regression / Technical Questions.
+Step 5 проверяет полноту только для согласованной цели: релевантные shared paths, форматы и возможные регрессии. Найденный соседний сценарий сам по себе не становится новым требованием.
 
 ---
 
@@ -116,13 +116,13 @@ Step 5 — это не "ещё один обзор". Это обязательн
 
 ### 1b. Mixed-Use Search
 
-Для каждого найденного task / helper / wrapper / endpoint агент обязан проверить, не используется ли он в разных product intents:
+Для каждого найденного task / helper / wrapper / endpoint, который участвует в согласованной цели или использует те же данные/state, проверить, не используется ли он в разных product intents:
 - `interactive`
 - `background`
 - `periodic`
 - `agent`
 - `preview`
-- `healing / sync`
+- `healing / sync` (только если прямо входит в цель или затрагивает те же данные)
 
 Если да — это должны быть отдельные строки в `Execution Surface Matrix`, а не одна общая формулировка.
 
@@ -146,10 +146,10 @@ Step 5 — это не "ещё один обзор". Это обязательн
 
 ### 3. Urgency split
 
-Если один и тот же механизм обслуживает разные product intents:
+Если один и тот же механизм обслуживает разные product intents в scope фичи:
 - interactive / UX-critical
 - background / periodic
-- migration / healing
+- migration / healing (только если миграция или repair прямо входят в scope)
 
 то это должно быть зафиксировано явно.
 

@@ -139,8 +139,8 @@ Structure:
 **Phases:**
 - 0: Design & planning (module boundaries, migration strategy)
 - 1: Core refactoring (restructure modules, extract interfaces)
-- 1: Backwards-compatibility layer (if needed for zero-downtime)
-- 2: Integration & rollout (gradual migration, feature flags)
+- 1: Backwards-compatibility layer (only when an approved FR or verified deployment constraint requires it)
+- 2: Integration & rollout (add gradual rollout or feature flags only for a concrete release risk or project requirement)
 - 3: Unit tests (refactored modules, contracts)
 - 3: Integration tests (how refactored modules interact)
 - 3: Documentation (architecture decision record, module responsibilities, migration guide for future dev)
@@ -149,7 +149,7 @@ Structure:
 
 **Testing tasks (Phase 3):**
 - Unit tests for refactored modules (ensure contracts are maintained)
-- Integration tests (old system ↔ new system during migration)
+- Integration tests for old/new compatibility (only when that compatibility is explicitly in scope)
 - Regression tests (ensure no new bugs in untouched code)
 - Load tests (if performance is a concern)
 
